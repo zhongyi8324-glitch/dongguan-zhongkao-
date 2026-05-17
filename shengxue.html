@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>升学数据 - 各高中升学率</title>
+<style>
+:root {
+  --bg: #EFF6FF;
+  --card: #FFFFFF;
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --primary-light: #DBEAFE;
+  --accent: #F59E0B;
+  --success: #10B981;
+  --danger: #EF4444;
+  --text: #1E293B;
+  --text-2: #4B5563;
+  --text-3: #9CA3AF;
+  --border: #E5E7EB;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-card: 0 2px 12px rgba(37,99,235,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; max-width: 480px; margin: 0 auto;
+  overflow-x: hidden; padding-bottom: 24px;
+}
+
+/* ========== HEADER ========== */
+.app-header {
+  background: linear-gradient(135deg, #0C4A6E, #0369A1);
+  color: white; padding: 16px;
+  border-radius: 0 0 24px 24px;
+  text-align: center; position: sticky; top: 0; z-index: 100;
+}
+.app-header .back-btn {
+  position: absolute; left: 14px; top: 16px;
+  color: white; text-decoration: none; font-size: 14px; font-weight: 600;
+}
+.app-header .app-title { font-size: 18px; font-weight: 800; }
+.app-header .app-subtitle { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+/* ========== NAV MODULE ========== */
+.nav-module {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin: 12px 14px 16px;
+}
+.nav-card {
+  background: linear-gradient(135deg, #2563EB, #60A5FA);
+  border-radius: var(--radius); padding: 10px 4px; text-align: center;
+  color: white; cursor: pointer; text-decoration: none;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-card:active { transform: scale(0.96); box-shadow: 0 2px 6px rgba(37,99,235,0.2); }
+.nav-card .nc-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.nav-card .nc-title { font-size: 12px; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
+.nav-card .nc-desc { font-size: 10px; opacity: 0.8; line-height: 1.3; }
+
+/* ========== SUMMARY BAR ========== */
+.summary-bar {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 0 14px; margin-bottom: 12px;
+}
+.summary-item {
+  background: var(--card); border-radius: var(--radius-sm);
+  padding: 12px; text-align: center; box-shadow: var(--shadow-card);
+}
+.summary-item .s-label { font-size: 11px; color: var(--text-3); margin-bottom: 4px; }
+.summary-item .s-val { font-size: 20px; font-weight: 800; color: var(--primary); }
+.summary-item .s-note { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+
+/* ========== FILTER TABS ========== */
+.filter-tabs {
+  display: flex; gap: 8px; padding: 0 14px;
+  margin-bottom: 12px; overflow-x: auto; scrollbar-width: none;
+}
+.filter-tabs::-webkit-scrollbar { display: none; }
+.filter-tab {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 20px;
+  border: 1.5px solid var(--border); background: white;
+  color: var(--text-2); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.filter-tab.active {
+  background: var(--primary); color: white;
+  border-color: var(--primary);
+}
+
+/* ========== SEARCH ========== */
+.search-box {
+  padding: 0 14px; margin-bottom: 12px;
+}
+.search-box input {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; outline: none; background: white;
+}
+.search-box input:focus { border-color: var(--primary); }
+
+/* ========== SCHOOL CARDS ========== */
+.school-list { padding: 0 14px; }
+.school-card {
+  background: var(--card); border-radius: var(--radius-sm);
+  padding: 14px 16px; margin-bottom: 10px;
+  box-shadow: var(--shadow-card);
+}
+.sc-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.sc-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.sc-tag {
+  font-size: 10px; padding: 3px 8px; border-radius: 10px;
+  font-weight: 600; white-space: nowrap;
+}
+.sc-tag.tier1 { background: #DBEAFE; color: var(--primary-dark); }
+.sc-tag.tier2 { background: #D1FAE5; color: #065F46; }
+.sc-tag.tier3 { background: #FEF3C7; color: #92400E; }
+.sc-tag.tier4 { background: #EDE9FE; color: #5B21B6; }
+.sc-tag.minban { background: #FEE2E2; color: #991B1B; }
+
+.sc-row {
+  display: flex; gap: 10px; margin-bottom: 8px;
+}
+.sc-score {
+  flex: 1; background: var(--bg); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px;
+}
+.sc-score .ss-label { font-size: 10px; color: var(--text-3); margin-bottom: 2px; }
+.sc-score .ss-val { font-size: 14px; font-weight: 700; color: var(--text); }
+
+.sc-rates {
+  display: flex; gap: 10px;
+}
+.rate-item {
+  flex: 1; text-align: center; padding: 8px;
+  border-radius: 8px;
+}
+.rate-item.special { background: #FEF3C7; }
+.rate-item.benke { background: #DBEAFE; }
+.rate-item .ri-val {
+  font-size: 20px; font-weight: 800;
+}
+.rate-item.special .ri-val { color: #92400E; }
+.rate-item.benke .ri-val { color: var(--primary-dark); }
+.rate-item .ri-label {
+  font-size: 10px; color: var(--text-3); margin-top: 2px;
+}
+
+.sc-note {
+  font-size: 11px; color: var(--text-2);
+  background: var(--bg); padding: 6px 10px;
+  border-radius: 6px; margin-top: 6px;
+}
+
+/* ========== TIP ========== */
+.tip-box {
+  margin: 12px 14px 0; padding: 12px 14px;
+  background: #F0F9FF; border-radius: var(--radius-sm);
+  border-left: 3px solid var(--primary);
+  font-size: 12px; color: var(--primary-dark); line-height: 1.7;
+}
+
+/* ========== ORIGINAL IMAGE ========== */
+.img-container {
+  margin: 0 14px 16px;
+  background: white; border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-card);
+}
+.img-container img { width: 100%; display: block; }
+.section-title {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  padding: 16px 14px 8px;
+}
+
+/* ========== LOADING ========== */
+.loading-text {
+  text-align: center; padding: 40px; color: var(--text-3);
+  font-size: 14px;
+}
+
+/* ========== TYPE BADGE ========== */
+.type-badge {
+  display: inline-block; font-size: 10px; padding: 2px 6px;
+  border-radius: 4px; margin-right: 4px; font-weight: 600;
+}
+.type-badge.gong { background: #DBEAFE; color: var(--primary-dark); }
+.type-badge.min { background: #FEE2E2; color: #991B1B; }
+.type-badge.zhi { background: #EDE9FE; color: #5B21B6; }
+
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="app-header">
+  <a class="back-btn" href="index.html">← 返回</a>
+  <div class="app-title">各高中升学率统计</div>
+  <div class="app-subtitle">特重本率 · 本科率 · 参考分数线</div>
+</div>
+
+<!-- ========== NAV MODULE ========== -->
+<div class="nav-module">
+  <a class="nav-card" href="index.html">
+    <div class="nc-icon">📝</div>
+    <div class="nc-title">志愿填报</div>
+    <div class="nc-desc">AI模拟填报</div>
+  </a>
+  <a class="nav-card" href="plan.html">
+    <div class="nc-icon">📋</div>
+    <div class="nc-title">招生计划</div>
+    <div class="nc-desc">各校招生人数</div>
+  </a>
+  <a class="nav-card" href="history.html">
+    <div class="nc-icon">📊</div>
+    <div class="nc-title">往年录取分数</div>
+    <div class="nc-desc">历年分数线</div>
+  </a>
+  <a class="nav-card" href="shengxue.html" style="opacity:0.85;">
+    <div class="nc-icon">📈</div>
+    <div class="nc-title">升学数据</div>
+    <div class="nc-desc">历年升学率</div>
+  </a>
+</div>
+
+<!-- ========== SUMMARY BAR ========== -->
+<div class="summary-bar">
+  <div class="summary-item">
+    <div class="s-label">统计学校</div>
+    <div class="s-val" id="totalSchools">—</div>
+  </div>
+  <div class="summary-item">
+    <div class="s-label">特重本率≥50%</div>
+    <div class="s-val" id="topSchools">—</div>
+  </div>
+  <div class="summary-item">
+    <div class="s-label">本科率≥95%</div>
+    <div class="s-val" id="goodSchools">—</div>
+  </div>
+</div>
+
+<!-- ========== FILTER ========== -->
+<div class="filter-tabs" id="filterTabs">
+  <div class="filter-tab active" onclick="filterBy('all')">全部</div>
+  <div class="filter-tab" onclick="filterBy('tier1')">🏆第一梯队</div>
+  <div class="filter-tab" onclick="filterBy('tier2')">⭐第二梯队</div>
+  <div class="filter-tab" onclick="filterBy('tier3')">📈第三梯队</div>
+  <div class="filter-tab" onclick="filterBy('tier4')">🔧中职/3+4</div>
+  <div class="filter-tab" onclick="filterBy('minban')">💎民办</div>
+</div>
+
+<!-- ========== SEARCH ========== -->
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="🔍 搜索学校名称..." oninput="renderList()">
+</div>
+
+<!-- ========== SCHOOL LIST ========== -->
+<div class="school-list" id="schoolList">
+  <div class="loading-text">加载中...</div>
+</div>
+
+<!-- ========== TIP ========== -->
+<div class="tip-box">
+  <strong>数据说明</strong><br>
+  1. 特重本率 = 特控线上线率 / 重点本科率<br>
+  2. 本科率 = 本科上线率<br>
+  3. 分数线格式：公费线/正取线（或自费线）<br>
+  4. 数据来自各校公开数据及网络整理，仅供参考
+</div>
+
+<script src="shengxue_data.js"></script>
+<script>
+let activeFilter = 'all';
+
+function init() {
+  updateSummary();
+  renderList();
+}
+
+function updateSummary() {
+  document.getElementById('totalSchools').textContent = SHENGXUE_DATA.length;
+
+  let topCount = 0;
+  let goodCount = 0;
+  SHENGXUE_DATA.forEach(s => {
+    const sp = parseSpecialRate(s.specialRate);
+    const bk = parseBenkeRate(s.benkeRate);
+    if (sp >= 50) topCount++;
+    if (bk >= 95) goodCount++;
+  });
+  document.getElementById('topSchools').textContent = topCount;
+  document.getElementById('goodSchools').textContent = goodCount;
+}
+
+function parseSpecialRate(v) {
+  if (v === null || v === undefined) return 0;
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string') {
+    if (v.includes('-')) {
+      const parts = v.split('-');
+      return (parseFloat(parts[0]) + parseFloat(parts[1])) / 2;
+    }
+    const n = parseFloat(v);
+    return isNaN(n) ? 0 : n;
+  }
+  return 0;
+}
+
+function parseBenkeRate(v) {
+  if (v === null || v === undefined) return 0;
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string') {
+    if (v.includes('-')) {
+      const parts = v.split('-');
+      return (parseFloat(parts[0]) + parseFloat(parts[1])) / 2;
+    }
+    const n = parseFloat(v);
+    return isNaN(n) ? 0 : n;
+  }
+  return 0;
+}
+
+function filterBy(key) {
+  activeFilter = key;
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.classList.toggle('active',
+      (key === 'all' && t.textContent.includes('全部')) ||
+      (key === 'tier1' && t.textContent.includes('第一')) ||
+      (key === 'tier2' && t.textContent.includes('第二')) ||
+      (key === 'tier3' && t.textContent.includes('第三')) ||
+      (key === 'tier4' && t.textContent.includes('中职')) ||
+      (key === 'tier5' && t.textContent.includes('民办'))
+    );
+  });
+  renderList();
+}
+
+function getFilterLabel() {
+  const labels = {all:'全部', tier1:'第一梯队', tier2:'第二梯队', tier3:'第三梯队', tier4:'中职/3+4', tier5:'民办'};
+  return labels[activeFilter] || '全部';
+}
+
+function renderList() {
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  let data = SHENGXUE_DATA.filter(s => {
+    if (keyword && !s.name.toLowerCase().includes(keyword) && !s.abbr.includes(keyword)) return false;
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'tier5') return s.type === '民办';
+    return s.tier.toString() === activeFilter.replace('tier', '');
+  });
+
+  // 按特重本率降序
+  data.sort((a, b) => {
+    const av = parseSpecialRate(a.specialRate);
+    const bv = parseSpecialRate(b.specialRate);
+    if (bv !== av) return bv - av;
+    return parseBenkeRate(b.benkeRate) - parseBenkeRate(a.benkeRate);
+  });
+
+  const container = document.getElementById('schoolList');
+  if (data.length === 0) {
+    container.innerHTML = '<div class="loading-text">没有找到匹配的学校</div>';
+    return;
+  }
+
+  let html = '';
+  data.forEach(s => {
+    const tierCls = s.tier === 5 ? 'minban' : ('tier' + s.tier);
+    const tierLabel = s.tier === 5 ? '民办' : (s.tier === 1 ? '第一梯队' : s.tier === 2 ? '第二梯队' : s.tier === 3 ? '第三梯队' : '中职/3+4');
+    const typeBadge = s.type === '公办' ? '<span class="type-badge gong">公办</span>' : s.type === '民办' ? '<span class="type-badge min">民办</span>' : '<span class="type-badge zhi">中职</span>';
+
+    html += `<div class="school-card">`;
+    html += `<div class="sc-header">`;
+    html += `<div><span class="sc-name">${typeBadge}${s.abbr}</span></div>`;
+    html += `<div class="sc-tag ${tierCls}">${tierLabel}</div>`;
+    html += `</div>`;
+
+    html += `<div class="sc-row">`;
+    html += `<div class="sc-score"><div class="ss-label">参考分数线</div><div class="ss-val">${s.score}</div></div>`;
+    html += `<div class="sc-score"><div class="ss-label">全称</div><div class="ss-val" style="font-size:12px;">${s.name}</div></div>`;
+    html += `</div>`;
+
+    const hasRate = s.specialRate !== null || s.benkeRate !== null;
+    if (hasRate) {
+      html += `<div class="sc-rates">`;
+      if (s.specialRate !== null) {
+        html += `<div class="rate-item special"><div class="ri-val">${s.specialRate}${typeof s.specialRate === 'number' ? '%' : ''}</div><div class="ri-label">特重本率</div></div>`;
+      }
+      if (s.benkeRate !== null) {
+        html += `<div class="rate-item benke"><div class="ri-val">${s.benkeRate}${typeof s.benkeRate === 'number' ? '%' : ''}</div><div class="ri-label">本科率</div></div>`;
+      }
+      html += `</div>`;
+    }
+
+    if (s.note) {
+      html += `<div class="sc-note">📍 ${s.note}</div>`;
+    }
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+init();
+</script>
+
+</body>
+</html>

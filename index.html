@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2026年中考志愿AI模拟填报系统</title>
+<style>
+:root {
+  --bg: #EFF6FF;
+  --card: #FFFFFF;
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --primary-light: #DBEAFE;
+  --accent: #F59E0B;
+  --success: #10B981;
+  --danger: #EF4444;
+  --warning: #F97316;
+  --text: #1E293B;
+  --text-2: #4B5563;
+  --text-3: #9CA3AF;
+  --border: #E5E7EB;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-card: 0 2px 12px rgba(37,99,235,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; max-width: 480px; margin: 0 auto;
+  overflow-x: hidden; padding-bottom: 24px;
+}
+
+/* ========== HEADER ========== */
+.app-header {
+  background: linear-gradient(135deg, var(--primary), #93C5FD);
+  color: white; padding: 20px 16px 24px;
+  border-radius: 0 0 24px 24px;
+  text-align: center; position: sticky; top: 0; z-index: 100;
+}
+.app-header .app-title { font-size: 24px; font-weight: 800; }
+.app-header { padding: 20px 16px 18px; }
+.header-actions {
+  position: absolute; top: 14px; right: 14px;
+  display: flex; gap: 8px;
+}
+.header-btn {
+  padding: 6px 12px; border-radius: 20px;
+  background: rgba(255,255,255,0.25); color: white;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s;
+}
+.header-btn:active { background: rgba(255,255,255,0.4); }
+
+/* ========== STEP INDICATOR ========== */
+.steps {
+  display: flex; justify-content: center; gap: 4px;
+  padding: 16px 20px 8px;
+}
+.step-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  flex: 1; cursor: pointer;
+}
+.step-item .dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: #DBEAFE; color: var(--primary);
+  transition: all 0.3s;
+}
+.step-item.active .dot { background: var(--primary); color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.4); }
+.step-item.done .dot { background: var(--primary); color: white; }
+.step-item .label { font-size: 12px; color: var(--text-3); font-weight: 500; }
+.step-item.active .label { color: var(--primary); font-weight: 700; }
+.step-item.done .label { color: var(--primary); }
+.step-line { flex: 1; height: 2px; background: #BFDBFE; margin-top: 14px; margin-bottom: 18px; }
+.step-line.done { background: var(--primary); }
+
+/* ========== STEP CONTENT ========== */
+.step-content { display: none; }
+.step-content.active { display: block; animation: fadeInUp 0.3s ease; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== CARDS ========== */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px; margin: 0 14px 12px;
+  box-shadow: var(--shadow-card);
+}
+
+/* ========== FORM ========== */
+.form-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.form-row:last-child { border-bottom: none; }
+.form-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--primary-light); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.form-label {
+  width: 84px; font-size: 14px; font-weight: 600;
+  color: var(--text-2); flex-shrink: 0;
+}
+.form-input {
+  flex: 1; min-width: 0;
+}
+.form-input input, .form-input select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--text);
+  outline: none; background: white;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-input input:focus, .form-input select:focus { border-color: var(--primary); }
+.form-input input::placeholder, .form-input select::placeholder { color: var(--text-3); }
+.select-wrapper {
+  position: relative;
+}
+.select-wrapper select {
+  padding-right: 36px;
+}
+.select-wrapper::after {
+  content: '▼'; position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%); font-size: 10px; color: var(--text-3);
+  pointer-events: none;
+}
+.verify-btn {
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--primary); color: white;
+  border: none; font-size: 12px; font-weight: 600;
+  cursor: pointer; flex-shrink: 0; white-space: nowrap;
+}
+.verify-btn:disabled { background: var(--border); color: var(--text-3); cursor: not-allowed; }
+
+/* ========== SECTION TITLE ========== */
+.section-title {
+  display: flex; align-items: center; gap: 6px;
+  padding: 14px 14px 8px;
+  font-size: 14px; font-weight: 700; color: var(--text);
+}
+.section-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
+/* ========== BUTTONS ========== */
+.btn-primary {
+  display: block; width: calc(100% - 28px);
+  margin: 16px 14px; padding: 14px;
+  background: linear-gradient(135deg, var(--primary), #3B82F6);
+  color: white; border: none; border-radius: var(--radius-sm);
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  text-align: center; transition: all 0.2s;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { background: #BFDBFE; color: var(--text-3); cursor: not-allowed; }
+.btn-secondary {
+  display: block; width: calc(100% - 28px);
+  margin: 0 14px 12px; padding: 12px;
+  background: white; color: var(--primary);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  text-align: center;
+}
+.btn-back {
+  display: inline-block; padding: 8px 16px;
+  background: var(--bg); color: var(--text-2);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+/* ========== AI INTRO ========== */
+.ai-intro {
+  display: flex; gap: 12px; padding: 14px;
+  background: linear-gradient(135deg, #DBEAFE, #EFF6FF);
+  border-radius: var(--radius);
+  margin: 0 14px 12px;
+  border: 1px solid #BFDBFE;
+}
+.ai-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #93C5FD, #60A5FA);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer; position: relative; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.ai-avatar:active { transform: scale(0.92); box-shadow: 0 1px 4px rgba(37,99,235,0.2); }
+.ai-avatar img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.ai-text { flex: 1; }
+.ai-text .ai-greeting {
+  font-size: 18px; font-weight: 800; color: var(--primary-dark);
+  margin-bottom: 4px;
+}
+.ai-text .ai-desc {
+  font-size: 13px; color: var(--text-2); line-height: 1.6;
+}
+
+/* ========== STUDENT PREVIEW ========== */
+.student-preview {
+  margin: 0 14px 12px; padding: 14px;
+  background: white; border-radius: var(--radius);
+  border-left: 3px solid var(--primary);
+  font-size: 13px; color: var(--text-2); line-height: 1.8;
+  box-shadow: var(--shadow);
+}
+.student-preview strong { color: var(--primary-dark); }
+
+/* ========== RULE NOTE ========== */
+.rule-note {
+  margin: 0 14px 12px; padding: 12px 14px;
+  background: #FEF2F2; border-radius: var(--radius-sm);
+  border-left: 3px solid var(--danger);
+  font-size: 13px; color: #991B1B;
+  line-height: 1.7;
+}
+.rule-note .rule-highlight { color: var(--danger); font-weight: 700; }
+
+/* ========== VOLUNTEER SLOTS ========== */
+.volunteer-slots { padding: 0 14px; }
+.volunteer-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.volunteer-row:last-child { border-bottom: none; }
+.volunteer-row .vol-label {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  flex-shrink: 0;
+}
+.volunteer-row .vol-select {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center;
+  gap: 8px;
+}
+.volunteer-row .vol-select .select-wrapper { flex: 1; }
+.volunteer-row .vol-select select {
+  width: 100%; padding: 10px 36px 10px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--text); background: white;
+  outline: none; appearance: none;
+}
+.volunteer-row .vol-select select:focus { border-color: var(--primary); }
+.volunteer-row .vol-select select:invalid { color: var(--text-3); }
+.volunteer-row .vol-tag {
+  font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: 4px; white-space: nowrap;
+}
+.vol-tag.penalty { background: #FEF2F2; color: var(--danger); }
+.vol-tag.parallel { background: #ECFDF5; color: #065F46; }
+.vol-tag.filled { background: var(--primary-light); color: var(--primary); }
+
+/* ========== SCHOOL CARD ========== */
+.school-list { padding: 0 14px; }
+.school-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; background: white;
+  border-radius: var(--radius-sm); margin-bottom: 8px;
+  box-shadow: var(--shadow); border: 1.5px solid transparent;
+  cursor: pointer; transition: all 0.2s;
+}
+.school-card:hover { border-color: var(--primary); }
+.school-card.selected {
+  border-color: var(--primary); background: var(--primary-light);
+}
+.school-card .sc-rank {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.school-card .sc-info { flex: 1; min-width: 0; }
+.school-card .sc-name {
+  font-size: 14px; font-weight: 700; margin-bottom: 2px;
+  display: flex; align-items: center; gap: 6px;
+}
+.school-card .sc-meta {
+  font-size: 12px; color: var(--text-2); display: flex; gap: 8px; flex-wrap: wrap;
+}
+.school-card .sc-desc {
+  flex-shrink: 0;
+  max-width: 140px;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+/* Rank colors */
+.rk-gold { background: #FEF3C7; color: #92400E; }
+.rk-silver { background: #F1F5F9; color: #475569; }
+.rk-bronze { background: #FEE2E2; color: #991B1B; }
+.rk-blue { background: #DBEAFE; color: #1E40AF; }
+.rk-default { background: var(--bg); color: var(--text-2); }
+
+/* Tags */
+.tag {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 10px; font-weight: 700;
+}
+.tag.gong { background: #DBEAFE; color: #1E40AF; }
+.tag.min { background: #DBEAFE; color: #1D4ED8; }
+.tag.spec { background: #D1FAE5; color: #065F46; }
+.tag.pen { background: #FEE2E2; color: #991B1B; }
+
+/* ========== TAB NAV ========== */
+.tab-nav {
+  display: flex; gap: 8px; padding: 12px 14px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex-shrink: 0; padding: 6px 16px; border-radius: 20px;
+  border: 1.5px solid var(--border); background: white;
+  color: var(--text-2); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.tab-btn.active {
+  background: var(--primary); color: white;
+  border-color: var(--primary);
+}
+
+/* ========== RESULT ========== */
+.result-card {
+  margin: 0 14px 12px; background: white;
+  border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.result-header {
+  padding: 20px 16px; text-align: center;
+  background: linear-gradient(135deg, var(--primary), #93C5FD);
+  color: white;
+}
+.result-header.success { background: linear-gradient(135deg, #059669, #10B981); }
+.result-header.warning { background: linear-gradient(135deg, #D97706, #F59E0B); }
+.result-header.danger { background: linear-gradient(135deg, #DC2626, #EF4444); }
+.result-header .rh-status {
+  font-size: 12px; opacity: 0.85; margin-bottom: 4px;
+  letter-spacing: 1px;
+}
+.result-header .rh-school { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.result-header .rh-sub { font-size: 13px; opacity: 0.85; }
+.result-body { padding: 14px; }
+
+/* ========== PREDICT ITEMS ========== */
+.predict-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+}
+.predict-item:last-child { border-bottom: none; }
+.predict-item .pi-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.pi-dot.pass { background: var(--success); }
+.pi-dot.warn { background: var(--warning); }
+.pi-dot.danger { background: var(--danger); }
+.predict-item .pi-info { flex: 1; min-width: 0; }
+.predict-item .pi-school { font-size: 14px; font-weight: 700; }
+.predict-item .pi-detail { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.predict-item .pi-score { text-align: right; flex-shrink: 0; }
+.predict-item .pi-score .num { font-size: 16px; font-weight: 800; }
+.predict-item .pi-score .label { font-size: 11px; color: var(--text-3); }
+.prob-bar { height: 5px; border-radius: 3px; background: var(--border); margin-top: 4px; overflow: hidden; }
+.prob-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+/* ========== SUMMARY ========== */
+.summary-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.summary-item {
+  background: var(--bg); border-radius: var(--radius-sm);
+  padding: 12px; text-align: center;
+}
+.summary-item .si-label { font-size: 11px; color: var(--text-3); margin-bottom: 4px; }
+.summary-item .si-value { font-size: 22px; font-weight: 800; }
+
+/* ========== ADVICE ========== */
+.advice-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.advice-item:last-child { border-bottom: none; }
+.advice-item .ad-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--primary-light); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.advice-item .ad-content { flex: 1; }
+.advice-item .ad-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.advice-item .ad-text { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+/* ========== FOOTER BAR ========== */
+.footer-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; background: white;
+  border-top: 1px solid var(--border);
+  padding: 10px 14px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex; gap: 10px; z-index: 100;
+}
+.footer-bar .fb-btn {
+  flex: 1; padding: 12px; border-radius: var(--radius-sm);
+  font-size: 15px; font-weight: 700; border: none;
+  cursor: pointer; text-align: center;
+}
+.footer-bar .fb-back {
+  background: var(--bg); color: var(--text-2);
+  border: 1.5px solid var(--border);
+}
+.footer-bar .fb-next {
+  background: linear-gradient(135deg, var(--primary), #3B82F6); color: white;
+}
+.footer-bar .fb-next:disabled { background: #BFDBFE; color: var(--text-3); }
+
+/* ========== AI CHAT ========== */
+.chat-float-wrap {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: 0; z-index: 200;
+  pointer-events: none;
+}
+.chat-float-btn {
+  position: absolute; bottom: 24px; right: 16px;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: white;
+  border: 2px solid var(--primary);
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(37,99,235,0.4);
+  pointer-events: auto;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s;
+  overflow: hidden;
+  padding: 0;
+}
+.chat-float-btn img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.chat-float-btn:active { transform: scale(0.92); }
+
+.chat-overlay {
+  position: fixed; bottom: 0; left: 0; right: 0; top: 0;
+  background: rgba(0,0,0,0.4); z-index: 300;
+  display: none; align-items: flex-end; justify-content: center;
+}
+.chat-overlay.open { display: flex; }
+
+.chat-panel {
+  width: 100%; max-width: 480px; max-height: 80vh;
+  background: white; border-radius: 20px 20px 0 0;
+  display: flex; flex-direction: column;
+  animation: chatSlideUp 0.3s ease;
+}
+@keyframes chatSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.chat-header {
+  display: flex; align-items: center; padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.chat-header .ch-title { font-size: 16px; font-weight: 800; flex: 1; display: flex; align-items: center; gap: 8px; }
+.chat-header .ch-title small { font-size: 11px; color: var(--text-3); font-weight: 400; }
+.chat-close-btn { background:none; border:none; font-size:20px; color:var(--text-3); cursor:pointer; padding:4px; }
+
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 12px 16px;
+  min-height: 200px; max-height: 45vh;
+}
+.chat-msg { margin-bottom: 12px; display: flex; gap: 8px; }
+.chat-msg.user { flex-direction: row-reverse; }
+.chat-msg .ca-avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.chat-msg .ca-avatar.ai {
+  background: var(--primary-light);
+  overflow: hidden;
+  padding: 0;
+}
+.chat-msg .ca-avatar.ai img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.chat-msg .ca-avatar.user { background: #F3F4F6; }
+.chat-msg .ca-bub {
+  max-width: 80%; padding: 10px 14px; border-radius: 14px;
+  font-size: 14px; line-height: 1.6; word-break: break-word;
+}
+.chat-msg.ai .ca-bub { background: var(--primary-light); color: var(--text); border-bottom-left-radius: 4px; }
+.chat-msg.user .ca-bub { background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+
+.chat-suggestions {
+  padding: 8px 16px 4px; display: flex; gap: 8px;
+  overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+}
+.chat-suggestions::-webkit-scrollbar { display: none; }
+.chat-sg-btn {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 16px;
+  border: 1.5px solid var(--primary-light); background: white;
+  color: var(--primary); font-size: 12px; cursor: pointer;
+  white-space: nowrap; transition: all 0.2s;
+}
+.chat-sg-btn:active { background: var(--primary-light); }
+
+.chat-input-area {
+  display: flex; gap: 8px; padding: 8px 16px 16px;
+  border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.chat-input {
+  flex: 1; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: 20px; font-size: 14px; outline: none;
+}
+.chat-input:focus { border-color: var(--primary); }
+.chat-send-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--primary); color: white; border: none;
+  font-size: 18px; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.chat-send-btn:disabled { opacity: 0.4; }
+
+.chat-typing {
+  display: flex; gap: 4px; padding: 8px 0;
+}
+.chat-typing span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--text-3); animation: ct 1.4s infinite ease-in-out;
+}
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ct {
+  0%,60%,100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-4px); }
+}
+.chat-config-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 16px; background: #F8FAFC; font-size: 11px;
+  color: var(--text-3); border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.chat-config-bar a { color: var(--primary); text-decoration: none; cursor: pointer; }
+.chat-config-bar a:active { text-decoration: underline; }
+
+/* ========== NAV MODULE ========== */
+.nav-module {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin: 8px 14px 16px;
+}
+.nav-card {
+  background: linear-gradient(135deg, #2563EB, #60A5FA);
+  border-radius: var(--radius); padding: 10px 4px; text-align: center;
+  color: white; cursor: pointer; text-decoration: none;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-card:active { transform: scale(0.96); box-shadow: 0 2px 6px rgba(37,99,235,0.2); }
+.nav-card .nc-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.nav-card .nc-title { font-size: 12px; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
+.nav-card .nc-desc { font-size: 10px; opacity: 0.8; line-height: 1.3; }
+
+/* ========== MODAL ========== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 200; display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal { background: white; border-radius: var(--radius) var(--radius) 0 0;
+  width: 100%; max-width: 480px; max-height: 85vh;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.modal-header { padding: 14px 16px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-header h3 { font-size: 16px; font-weight: 700; }
+.modal-close { width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: none; font-size: 16px; color: var(--text-2);
+}
+.modal-body { flex: 1; overflow-y: auto; padding: 10px 0; }
+.modal-search {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+}
+.modal-search input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; outline: none;
+}
+.modal-search input:focus { border-color: var(--primary); }
+
+/* ========== SCORE BAR TOP ========== */
+.score-top-bar {
+  background: rgba(255,255,255,0.2); border-radius: var(--radius-sm);
+  padding: 8px 14px; margin-top: 12px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px;
+}
+.score-top-bar .score-num { font-size: 24px; font-weight: 800; flex: 1; text-align: center; }
+
+/* ========== TIPS ========== */
+.tip-box {
+  margin: 0 14px 12px; padding: 12px 14px;
+  background: #FEF9C3; border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent);
+  font-size: 12px; color: #92400E; line-height: 1.7;
+}
+.tip-box.blue {
+  background: var(--primary-light); border-color: var(--primary);
+  color: var(--primary-dark);
+}
+.tip-box.green {
+  background: #D1FAE5; border-color: var(--success);
+  color: #065F46;
+}
+
+
+/* ========== ANALYSIS LINK ========== */
+.analysis-link {
+  display: block; text-align: center;
+  padding: 12px; margin: 0 14px 12px;
+  background: white; border-radius: var(--radius);
+  color: var(--primary); font-size: 15px; font-weight: 700;
+  text-decoration: none; box-shadow: var(--shadow);
+}
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="app-header">
+  <div class="header-actions">
+  </div>
+  <div class="app-title">东莞中考志愿AI模拟系统</div>
+</div>
+
+<!-- ========== STEP INDICATOR ========== -->
+<div class="steps" style="padding-top:20px;padding-bottom:12px;">
+  <div class="step-item active" data-step="1" onclick="goStep(1)">
+    <div class="dot">1</div>
+    <div class="label">信息确认</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step-item" data-step="2" onclick="goStep(2)">
+    <div class="dot">2</div>
+    <div class="label">选择志愿</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step-item" data-step="3" onclick="goStep(3)">
+    <div class="dot">3</div>
+    <div class="label">录取预测</div>
+  </div>
+</div>
+
+<!-- ========== NAV MODULE ========== -->
+<div class="nav-module">
+    <a class="nav-card" href="plan.html">
+      <div class="nc-icon">📋</div>
+      <div class="nc-title">招生计划</div>
+      <div class="nc-desc">各校招生人数</div>
+    </a>
+  <a class="nav-card" href="history.html">
+    <div class="nc-icon">📊</div>
+    <div class="nc-title">往年录取分数</div>
+    <div class="nc-desc">分数段分布统计</div>
+  </a>
+  <a class="nav-card" href="quota.html">
+    <div class="nc-icon">🎯</div>
+    <div class="nc-title">名额分配</div>
+    <div class="nc-desc">指标到校分配情况</div>
+  </a>
+  <a class="nav-card" href="shengxue.html">
+    <div class="nc-icon">📈</div>
+    <div class="nc-title">升学数据</div>
+    <div class="nc-desc">历年升学率统计</div>
+  </a>
+</div>
+
+<!-- ==================== STEP 1: 考生信息确认 ==================== -->
+<div class="step-content active" id="step1">
+
+  <div class="ai-intro">
+    <div class="ai-avatar" onclick="toggleChat()" title="点击和毅乐对话">
+      <img src="ai_avatar.png" alt="AI毅乐">
+    </div>
+    <div class="ai-text">
+      <div class="ai-greeting">嗨！我是AI毅乐</div>
+      <div class="ai-desc">我可以辅助你进行东莞中考志愿填报，你有任何疑问都可以咨询我。</div>
+    </div>
+  </div>
+
+  <div class="student-preview" id="studentPreview" style="display:none">
+    已知考生姓名是<strong id="spName"></strong>，目前在<strong id="spSchool"></strong>就读，是<strong id="spTown"></strong>户籍生，考试分数为<strong id="spScore"></strong>分，级排<strong id="spRank"></strong>名。
+  </div>
+
+  <div class="section-title">考生信息确认</div>
+
+  <div class="card" style="padding: 8px 14px">
+    <div class="form-row">
+      <div class="form-icon">👤</div>
+      <div class="form-label">考生姓名</div>
+      <div class="form-input"><input type="text" id="stName" placeholder="请输入姓名"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-icon">📱</div>
+      <div class="form-label">电话号码</div>
+      <div class="form-input"><input type="tel" id="stPhone" placeholder="请输入手机号" maxlength="11"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-icon">🔐</div>
+      <div class="form-label">验证码</div>
+      <div class="form-input" style="display:flex;gap:8px">
+        <input type="text" id="stCode" placeholder="输入验证码" style="flex:1" maxlength="6">
+        <button class="verify-btn" id="sendCodeBtn" onclick="sendCode()">发送验证码</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-icon">🏫</div>
+      <div class="form-label">就读学校</div>
+      <div class="form-input select-wrapper">
+        <select id="stSchool">
+          <option value="">请下拉选择</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-icon">📍</div>
+      <div class="form-label">常驻镇街</div>
+      <div class="form-input select-wrapper">
+        <select id="stTown">
+          <option value="">请下拉选择</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-icon">🆔</div>
+      <div class="form-label">考生身份</div>
+      <div class="form-input select-wrapper">
+        <select id="stIdentity">
+          <option value="">请下拉选择</option>
+          <option value="huji">东莞户籍生</option>
+          <option value="qianyi">随迁子女</option>
+          <option value="gangao">港澳籍</option>
+          <option value="taiwan">台湾籍</option>
+          <option value="qita">其他</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-icon">📊</div>
+      <div class="form-label">模考总分</div>
+      <div class="form-input"><input type="number" id="stScore" placeholder="请填写0-800（折后分）" min="0" max="800" inputmode="numeric"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-icon">📈</div>
+      <div class="form-label">年级排名</div>
+      <div class="form-input"><input type="number" id="stRank" placeholder="请填写1-10000（选填）" min="1" max="10000" inputmode="numeric"></div>
+    </div>
+  </div>
+
+  <div class="tip-box blue">
+    💡 请如实填写考生信息，系统将基于你的分数和排名提供更精准的志愿建议。
+  </div>
+
+  <button class="btn-primary" id="saveInfoBtn" onclick="saveStudentInfo()">保存修改</button>
+
+  <div style="text-align:center;padding:8px 0 20px">
+    <button class="btn-secondary" onclick="fillDemoData()">📝 填入示例数据（测试用）</button>
+  </div>
+</div>
+
+<!-- ==================== STEP 2: 选择志愿 ==================== -->
+<div class="step-content" id="step2">
+
+  <div class="ai-intro">
+    <div class="ai-avatar" onclick="toggleChat()" title="点击和毅乐对话">
+      <img src="ai_avatar.png" alt="AI毅乐">
+    </div>
+    <div class="ai-text">
+      <div class="ai-greeting">请选择6个中考志愿：</div>
+      <div class="ai-desc" id="aiDesc">我会根据你的分数帮你分析每个志愿的录取概率。</div>
+    </div>
+  </div>
+
+  <div class="rule-note" id="ruleNote">
+    <span class="rule-highlight">注意：</span>东莞除了<span class="rule-highlight">16大校和东华光明公费</span>，填在二志愿需<span class="rule-highlight">+5分</span>，填在三志愿需<span class="rule-highlight">+10分</span>外，<span class="rule-highlight">其他学校均为平行志愿</span>（无志愿加分）。
+  </div>
+
+  <div class="section-title">我的6个志愿</div>
+
+  <div class="card" style="padding: 4px 14px">
+    <div class="volunteer-slots" id="volunteerSlots"></div>
+  </div>
+
+  <div class="section-title">浏览学校</div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchBatch('public')">🏛️ 公办普高</button>
+    <button class="tab-btn" onclick="switchBatch('private')">🏢 民办普高</button>
+    <button class="tab-btn" onclick="switchBatch('external')">🌐 外市高中</button>
+    <button class="tab-btn" onclick="switchBatch('special')">🎓 特色/3+4</button>
+  </div>
+
+  <div class="school-list" id="schoolListContainer"></div>
+
+  <div class="tip-box" style="margin-top:8px">
+    ⚠️ 本系统仅供参考，最终录取结果以东莞市教育局正式公布为准。
+  </div>
+
+  <a class="analysis-link" href="javascript:void(0)" onclick="goStep(3)">
+    帮你分析6个志愿学校情况 &gt;
+  </a>
+
+  <button class="btn-primary" id="submitBtn" onclick="goStep(3)">确认提交</button>
+
+  <div class="footer-bar" id="step2Footer" style="display:none">
+    <button class="fb-btn fb-back" onclick="goStep(1)">← 上一步</button>
+    <button class="fb-btn fb-next" id="submitBtn2" onclick="goStep(3)">确认提交 →</button>
+  </div>
+</div>
+
+<!-- ==================== STEP 3: 录取预测 ==================== -->
+<div class="step-content" id="step3">
+
+  <div class="section-title">🎯 录取预测结果</div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-header" id="resultHeader">
+      <div class="rh-status">最可能录取学校</div>
+      <div class="rh-school" id="rhSchool">—</div>
+      <div class="rh-sub" id="rhSub">请先完成志愿填报</div>
+    </div>
+    <div class="result-body">
+      <div class="summary-grid" id="summaryGrid"></div>
+    </div>
+  </div>
+
+  <div class="section-title">📊 各志愿录取分析</div>
+  <div class="card" style="padding:0;overflow:hidden" id="predictDetail"></div>
+
+  <div class="tip-box green" style="margin-top:8px">
+    <strong>录取规则说明</strong><br>
+    1. 系统按分数从高到低，优先检索第一志愿<br>
+    2. 16大校+东华光明公费：二志愿需+5分，三志愿需+10分<br>
+    3. 其他学校均为平行志愿，无志愿加分<br>
+    4. 以上为基于往年数据的模拟预测，实际录取以官方为准
+  </div>
+
+  <div class="section-title">💡 填报建议</div>
+  <div class="card" style="padding:8px 14px" id="adviceCard"></div>
+
+  <div style="display:flex;gap:10px;padding:0 14px 20px">
+    <button class="btn-primary" style="flex:1;margin:0" onclick="goStep(2)">← 修改志愿</button>
+    <button class="btn-primary" style="flex:1;margin:0;background:var(--success)" onclick="resetAll()">🔄 重新模拟</button>
+  </div>
+</div>
+
+<!-- ==================== SCHOOL PICKER MODAL ==================== -->
+<div class="modal-overlay" id="schoolPicker">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>选择学校</h3>
+      <button class="modal-close" onclick="closePicker()">✕</button>
+    </div>
+    <div class="modal-search">
+      <input type="text" id="pickerSearch" placeholder="输入学校名称搜索..." oninput="filterPicker()">
+    </div>
+    <div class="modal-body" id="pickerBody"></div>
+  </div>
+</div>
+
+<!-- ==================== SCORE HISTORY MODAL ==================== -->
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+// 就读学校列表
+const SCHOOL_LIST = [
+  // 初中名校
+  "东华初级中学", "虎门外语学校", "宏远外国语学校", "海德实验学校",
+  "松湖莞外", "松湖实验", "松湖北区学校",
+  "海双外国语", "翰林实验学校", "嘉外实验学校", "光明中学", "南开实验学校",
+  "莞中初中部", "莞外初中部", "莞初", "可园中学",
+  // 其他初中
+  "御花苑外国语学校", "南外实验学校", "博立雅外国语学校", "丰泰外国语学校",
+  "莞中南城", "香市中学", "寮步中学", "大朗第一中学",
+  "石龙第三中学", "阳光实验学校", "东城中学", "东城实验中学",
+  "司马中学", "南城实验中学", "望牛墩中学", "袁崇焕中学",
+  "塘厦初级中学", "石龙第二中学", "石碣中学", "常平初级中学",
+  "中堂中学", "长安实验中学", "厚街湖景中学", "万江第二中学",
+  "大朗中学", "茶山中学", "塘厦水霖学校", "粤华学校",
+  "虎门第五中学", "镇远中学", "大岭山新风中学", "樟木头中学",
+  "石竹实验学校", "竹溪中学", "虎门第三中学", "古梅第一中学",
+  "红梅中学", "大岭山中学", "礼仁外国语学校", "万江第三中学",
+  "沙田实验中学", "光正实验学校", "黄江中学", "清溪中学", "华侨中学"
+];
+
+// 镇街列表
+const TOWN_LIST = [
+  "莞城", "南城", "东城", "万江", "虎门", "长安", "厚街", "常平",
+  "塘厦", "凤岗", "清溪", "黄江", "大朗", "寮步", "大岭山", "石碣",
+  "石龙", "茶山", "石排", "企石", "桥头", "横沥", "东坑", "谢岗",
+  "沙田", "道滘", "洪梅", "望牛墩", "中堂", "高埗", "樟木头", "麻涌", "松山湖"
+];
+
+const PUBLIC_SCHOOLS = [
+  // ========== 第一梯队 ==========
+  { id:1,  name:"东莞中学（本部）", abbr:"莞中", minScore:723, isPenalty:true, location:"莞城", note:"东莞历史最悠久的省重点" },
+  { id:2,  name:"东莞中学松山湖学校", abbr:"松湖", minScore:722, isPenalty:true, location:"松山湖", note:"环境优美，教育质量顶尖" },
+  { id:3,  name:"松山湖未来学校", abbr:"未来", minScore:720, isPenalty:true, location:"松山湖", note:"2024年新办，未来教育标杆" },
+  // ========== 第二梯队 ==========
+  { id:4,  name:"东莞市第一中学", abbr:"一中", minScore:715, isPenalty:true, location:"东城", note:"省重点学校" },
+  { id:5,  name:"东莞高级中学", abbr:"高级", minScore:710, isPenalty:true, location:"南城", note:"省一级学校" },
+  { id:6,  name:"东莞市第六高级中学", abbr:"六高", minScore:690, isPenalty:true, location:"石碣", note:"市重点" },
+  { id:7,  name:"东莞实验中学", abbr:"实验", minScore:720, isPenalty:true, location:"东城", note:"省重点，理科学科优势" },
+  { id:8,  name:"水乡未来学校", abbr:"水乡", minScore:680, isPenalty:true, location:"水乡", note:"2026年新办" },
+  // ========== 第三梯队 ==========
+  { id:9,  name:"东莞市常平中学", abbr:"常中", minScore:635, isPenalty:false, location:"常平", note:"东部片区重点" },
+  { id:10, name:"东莞市石龙中学", abbr:"石中", minScore:570, isPenalty:false, location:"石龙", note:"历史悠久的镇属学校" },
+  { id:11, name:"湾区中学", abbr:"湾区", minScore:620, isPenalty:false, location:"滨海湾", note:"2026年新办" },
+  { id:12, name:"东莞市万江中学", abbr:"万中", minScore:608, isPenalty:false, location:"万江", note:"万江片区重点" },
+  { id:13, name:"东莞外国语学校", abbr:"外校", minScore:700, isPenalty:false, location:"寮步", note:"外语特色学校" },
+  // ========== 第四梯队 ==========
+  { id:14, name:"东莞市第二高级中学", abbr:"二中", minScore:580, isPenalty:false, location:"东城", note:"市属普通高中" },
+  { id:15, name:"东莞市第九高级中学", abbr:"九高", minScore:640, isPenalty:false, location:"城区", note:"2026年新办" },
+  { id:16, name:"东莞市第七高级中学", abbr:"七高", minScore:650, isPenalty:false, location:"横沥", note:"东部产业园区" },
+  { id:17, name:"东莞市厚街中学", abbr:"厚中", minScore:595, isPenalty:false, location:"厚街", note:"厚街片区" },
+  { id:18, name:"东莞市虎门中学", abbr:"虎中", minScore:618, isPenalty:false, location:"虎门", note:"滨海湾片区" },
+  // ========== 第五梯队 ==========
+  { id:19, name:"东莞市第八高级中学", abbr:"八高", minScore:640, isPenalty:false, location:"大朗", note:"北部片区" },
+  { id:20, name:"东莞市第十一高级中学", abbr:"十一高", minScore:560, isPenalty:false, location:"东部", note:"镇属高中" },
+  { id:21, name:"东莞市第十二高级中学", abbr:"十二高", minScore:540, isPenalty:false, location:"镇区", note:"普通高中" },
+  { id:22, name:"东莞市第十三高级中学", abbr:"十三高", minScore:530, isPenalty:false, location:"镇区", note:"普通高中" },
+  { id:23, name:"东莞市塘厦中学", abbr:"塘中", minScore:612, isPenalty:false, location:"塘厦", note:"东南临深片区" },
+  { id:24, name:"东莞市长安中学", abbr:"长中", minScore:620, isPenalty:false, location:"长安", note:"经济强镇高中" },
+  { id:25, name:"东莞市大岭山中学", abbr:"岭中", minScore:560, isPenalty:false, location:"大岭山", note:"镇属高中" },
+  { id:26, name:"东莞市麻涌中学", abbr:"麻中", minScore:545, isPenalty:false, location:"麻涌", note:"水乡片区" },
+];
+
+const PRIVATE_SCHOOLS = [
+  { id:101, name:"松山湖清澜山学校", abbr:"清澜山", minScore:600, isPenalty:false, location:"松山湖", note:"国际教育特色" },
+  { id:102, name:"虎门外语学校（高中部）", abbr:"虎外", minScore:620, isPenalty:false, location:"虎门", note:"外语特色民办" },
+  { id:103, name:"丰泰外国语实验高级中学", abbr:"丰泰", minScore:580, isPenalty:false, location:"虎门", note:"虎门优质民办" },
+  { id:104, name:"东华松山湖高级中学", abbr:"东华松湖", minScore:660, isPenalty:false, location:"松山湖", note:"东华新校区" },
+  { id:105, name:"东莞市光明中学", abbr:"光明", minScore:660, isPenalty:false, location:"东城", note:"老牌民办强校" },
+  { id:106, name:"东莞市粤华学校", abbr:"粤华", minScore:580, isPenalty:false, location:"东城", note:"东城民办" },
+  { id:107, name:"北辰高级中学", abbr:"北辰", minScore:580, isPenalty:false, location:"望牛墩", note:"水乡片区民办" },
+  { id:108, name:"光正实验学校（高中部）", abbr:"光正", minScore:560, isPenalty:false, location:"茶山", note:"茶山民办" },
+  { id:109, name:"南城开心实验学校", abbr:"开心", minScore:540, isPenalty:false, location:"南城", note:"南城民办" },
+  { id:110, name:"海德实验学校（高中部）", abbr:"海德", minScore:550, isPenalty:false, location:"黄江", note:"临深民办" },
+  { id:111, name:"嘉荣外国语学校（高中部）", abbr:"嘉外", minScore:570, isPenalty:false, location:"麻涌", note:"水乡民办" },
+  { id:112, name:"嘉荣实验综合高级中学", abbr:"嘉荣综合", minScore:610, isPenalty:false, location:"麻涌", note:"综合高中试点" },
+  { id:113, name:"弘林高级中学", abbr:"弘林", minScore:550, isPenalty:false, location:"南城", note:"南城民办" },
+  { id:114, name:"翰林高级中学", abbr:"翰林高", minScore:600, isPenalty:false, location:"洪梅", note:"水乡民办" },
+  { id:115, name:"石竹实验学校（高中部）", abbr:"石竹", minScore:570, isPenalty:false, location:"桥头", note:"东部民办" },
+  { id:116, name:"松山湖莞美学校", abbr:"莞美", minScore:560, isPenalty:false, location:"松山湖", note:"松山湖民办" },
+  { id:117, name:"海逸外国语学校", abbr:"海逸", minScore:540, isPenalty:false, location:"厚街", note:"厚街民办" },
+  { id:118, name:"海德双语学校", abbr:"海德双语", minScore:530, isPenalty:false, location:"清溪", note:"临深民办" },
+  { id:119, name:"翰林实验学校（高中部）", abbr:"翰林", minScore:620, isPenalty:false, location:"万江", note:"老牌全封闭民办" },
+  { id:120, name:"众美中学", abbr:"众美", minScore:520, isPenalty:false, location:"清溪", note:"临深民办" },
+  { id:121, name:"礼仁外国语学校（高中部）", abbr:"礼仁", minScore:530, isPenalty:false, location:"黄江", note:"临深民办" },
+  { id:122, name:"新世纪英才学校", abbr:"英才", minScore:550, isPenalty:false, location:"凤岗", note:"临深民办" },
+  { id:123, name:"东华高级中学（东城校区）", abbr:"东华东城", minScore:672, isPenalty:false, location:"东城", note:"东莞规模最大民办" },
+  { id:124, name:"东华高级中学（生态园校区）", abbr:"东华生态", minScore:665, isPenalty:false, location:"生态园", note:"东华新校区" },
+  { id:125, name:"东方明珠学校（高中部）", abbr:"明珠", minScore:540, isPenalty:false, location:"沙田", note:"滨海湾民办" },
+  { id:126, name:"塘厦水霖学校（高中部）", abbr:"水霖", minScore:520, isPenalty:false, location:"塘厦", note:"临深民办" },
+  { id:127, name:"南城东晖实验学校", abbr:"东晖", minScore:510, isPenalty:false, location:"南城", note:"南城民办" },
+];
+
+const SPECIAL_SCHOOLS = [
+  { id:201, name:"东莞理工学校（3+4中本贯通）", abbr:"理工3+4", minScore:530, isPenalty:false, location:"莞城", note:"对接广东轻工职业技术大学" },
+  { id:202, name:"东莞市机电工程学校（3+4中本贯通）", abbr:"机电3+4", minScore:530, isPenalty:false, location:"长安", note:"对接广东轻工职业技术大学" },
+  { id:203, name:"东莞市商业学校（综合高中·普高班）", abbr:"商校综合", minScore:550, isPenalty:false, location:"莞城", note:"综合高中试点，普高学籍" },
+  { id:204, name:"东莞市信息技术学校", abbr:"信息", minScore:500, isPenalty:false, location:"石碣", note:"信息技术类中职" },
+  { id:205, name:"东莞市轻工业学校", abbr:"轻工", minScore:490, isPenalty:false, location:"大朗", note:"轻工业类" },
+  { id:206, name:"东莞开放大学附属学校（综合高中）", abbr:"开大", minScore:530, isPenalty:false, location:"南城", note:"综合高中试点" },
+];
+
+const EXTERNAL_SCHOOLS = [
+  { id:301, name:"惠州市博罗县东江博雅学校", abbr:"东江博雅", minScore:580, isPenalty:false, location:"惠州", note:"博罗县优质民办" },
+  { id:302, name:"惠州市泰雅实验学校", abbr:"泰雅实验", minScore:570, isPenalty:false, location:"惠州", note:"惠州民办高中" },
+  { id:303, name:"惠州市博罗县榕城高级中学", abbr:"榕城高级", minScore:560, isPenalty:false, location:"惠州", note:"博罗县民办高中" },
+  { id:304, name:"惠州市博罗县京师荟成学校", abbr:"京师荟成", minScore:565, isPenalty:false, location:"惠州", note:"博罗县民办高中" },
+  { id:305, name:"惠州市大亚湾区外语实验学校", abbr:"大亚湾外语", minScore:590, isPenalty:false, location:"惠州", note:"大亚湾民办特色" },
+  { id:306, name:"韶关市华明实验高中", abbr:"华明实验", minScore:550, isPenalty:false, location:"韶关", note:"韶关民办高中" },
+  { id:307, name:"肇庆市龙涛外国语学校", abbr:"龙涛外国语", minScore:575, isPenalty:false, location:"肇庆", note:"肇庆民办外语特色" },
+  { id:308, name:"肇庆市碧海湾实验学校", abbr:"碧海湾", minScore:555, isPenalty:false, location:"肇庆", note:"肇庆民办高中" },
+];
+
+const ALL_SCHOOLS = [...PUBLIC_SCHOOLS, ...PRIVATE_SCHOOLS, ...SPECIAL_SCHOOLS, ...EXTERNAL_SCHOOLS];
+
+const IDENTITY_MAP = {
+  "huji": "东莞户籍生",
+  "qianyi": "随迁子女",
+  "gangao": "港澳籍",
+  "taiwan": "台湾籍",
+  "qita": "其他"
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let student = { name:'', phone:'', code:'', school:'', town:'', identity:'', score:0, rank:'' };
+let volunteers = [null, null, null, null, null, null]; // 6 slots
+let currentBatch = 'public';
+let activePickerSlot = -1;
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  populateDropdowns();
+  renderVolunteerSlots();
+  renderSchoolList();
+  updateSubmitBtn();
+  updateChatStatus();
+});
+
+function populateDropdowns() {
+  const townSel = document.getElementById('stTown');
+  TOWN_LIST.forEach(t => {
+    const opt = document.createElement('option'); opt.value = t; opt.textContent = t; townSel.appendChild(opt);
+  });
+  const schoolSel = document.getElementById('stSchool');
+  SCHOOL_LIST.forEach(s => {
+    const opt = document.createElement('option'); opt.value = s; opt.textContent = s; schoolSel.appendChild(opt);
+  });
+}
+
+// ============================================================
+// STUDENT INFO
+// ============================================================
+function fillDemoData() {
+  document.getElementById('stName').value = '钟长义';
+  document.getElementById('stPhone').value = '13800138000';
+  document.getElementById('stCode').value = '123456';
+  document.getElementById('stSchool').value = '袁崇焕中学';
+  document.getElementById('stTown').value = '石碣';
+  document.getElementById('stIdentity').value = 'huji';
+  document.getElementById('stScore').value = '686';
+  document.getElementById('stRank').value = '211';
+  saveStudentInfo();
+}
+
+function sendCode() {
+  const btn = document.getElementById('sendCodeBtn');
+  const phone = document.getElementById('stPhone').value;
+  if (!phone || phone.length < 11) { alert('请输入正确的手机号'); return; }
+  btn.disabled = true; btn.textContent = '已发送';
+  setTimeout(() => { btn.disabled = false; btn.textContent = '发送验证码'; }, 3000);
+  alert('验证码已发送（模拟：123456）');
+}
+
+function saveStudentInfo() {
+  student.name = document.getElementById('stName').value.trim();
+  student.phone = document.getElementById('stPhone').value.trim();
+  student.code = document.getElementById('stCode').value.trim();
+  student.school = document.getElementById('stSchool').value;
+  student.town = document.getElementById('stTown').value;
+  student.identity = document.getElementById('stIdentity').value;
+  student.score = parseInt(document.getElementById('stScore').value) || 0;
+  student.rank = document.getElementById('stRank').value;
+
+  if (!student.name) { alert('请输入考生姓名'); return; }
+  if (!student.score) { alert('请输入模考总分'); return; }
+
+  // Update preview
+  const idName = IDENTITY_MAP[student.identity] || '考生';
+  document.getElementById('spName').textContent = student.name;
+  document.getElementById('spSchool').textContent = student.school || '未知学校';
+  document.getElementById('spTown').textContent = student.town || '东莞';
+  document.getElementById('spScore').textContent = student.score;
+  document.getElementById('spRank').textContent = student.rank || '未填';
+  document.getElementById('studentPreview').style.display = 'block';
+
+  // Update AI desc
+  const townLabel = student.town ? student.town : '东莞';
+  document.getElementById('aiDesc').textContent = `已知你是${townLabel}${idName}，考试分数为${student.score}分，级排${student.rank || '未填'}名。请选择6个中考志愿，我会帮你分析每个志愿的录取概率。`;
+
+  // Update header score
+  // 更新头部分数显示
+
+  goStep(2);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goStep(n) {
+  document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+
+  document.querySelectorAll('.step-item').forEach(el => {
+    const s = parseInt(el.dataset.step);
+    el.classList.remove('active','done');
+    if (s < n) el.classList.add('done');
+    else if (s === n) el.classList.add('active');
+  });
+  document.querySelectorAll('.step-line').forEach((el, i) => {
+    el.classList.toggle('done', i < n-1);
+  });
+
+  document.getElementById('step2Footer').style.display = (n === 2) ? 'flex' : 'none';
+
+  if (n === 3) generatePrediction();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// PENALTY LOGIC
+// ============================================================
+function getPenalty(school, slotIndex) {
+  if (!school || !school.isPenalty) return 0;
+  // 16大校 + 东华光明公费: 2nd +5, 3rd +10, then +5 per step
+  if (slotIndex === 0) return 0;
+  if (slotIndex === 1) return 5;
+  if (slotIndex === 2) return 10;
+  return 10 + (slotIndex - 2) * 5; // 4th:15, 5th:20, 6th:25
+}
+
+function getPenaltyLabel(school, slotIndex) {
+  const p = getPenalty(school, slotIndex);
+  if (p === 0) return school.isPenalty ? '第一志愿（无加分）' : '平行志愿（无加分）';
+  return `志愿+${p}分`;
+}
+
+// ============================================================
+// VOLUNTEER SLOTS
+// ============================================================
+function renderVolunteerSlots() {
+  const container = document.getElementById('volunteerSlots');
+  let html = '';
+  for (let i = 0; i < 6; i++) {
+    const v = volunteers[i];
+    if (v) {
+      const penalty = getPenalty(v, i);
+      const needed = v.minScore + penalty;
+      const diff = (student.score || 0) - needed;
+      const canPass = diff >= 0;
+      html += `
+      <div class="volunteer-row">
+        <span class="vol-label">第${['一','二','三','四','五','六'][i]}志愿：</span>
+        <div class="vol-select">
+          <span class="vol-tag filled">${v.abbr}</span>
+          <span style="font-size:13px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.name}</span>
+          ${v.isPenalty ? '<span class="vol-tag penalty">志愿+'+penalty+'</span>' : '<span class="vol-tag parallel">平行志愿</span>'}
+        </div>
+        <span style="font-size:12px;color:${canPass?'var(--success)':'var(--danger)'};flex-shrink:0;font-weight:600">${canPass?'✓':'✗'}</span>
+        <button onclick="removeVolunteer(${i})" style="background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;flex-shrink:0">删除</button>
+      </div>`;
+    } else {
+      html += `
+      <div class="volunteer-row">
+        <span class="vol-label">第${['一','二','三','四','五','六'][i]}志愿：</span>
+        <div class="vol-select">
+          <div class="select-wrapper" style="flex:1">
+            <select onchange="openPickerFromSelect(${i}, this.value)">
+              <option value="">输入搜索（必填）</option>
+              ${ALL_SCHOOLS.map(s => `<option value="${s.id}">${s.abbr} · ${s.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>`;
+    }
+  }
+  container.innerHTML = html;
+  updateSubmitBtn();
+}
+
+function openPickerFromSelect(slotIndex, schoolId) {
+  if (!schoolId) return;
+  schoolId = parseInt(schoolId);
+  const school = ALL_SCHOOLS.find(s => s.id === schoolId);
+  if (!school) return;
+  addVolunteerToSlot(school, slotIndex);
+}
+
+function addVolunteerToSlot(school, slotIndex) {
+  // Remove from other slots if already selected
+  volunteers = volunteers.map(v => (v && v.id === school.id) ? null : v);
+  volunteers[slotIndex] = school;
+  renderVolunteerSlots();
+  renderSchoolList();
+}
+
+function removeVolunteer(slotIndex) {
+  volunteers[slotIndex] = null;
+  // Compact: shift nulls to end
+  const filled = volunteers.filter(Boolean);
+  while (filled.length < 6) filled.push(null);
+  volunteers = filled;
+  renderVolunteerSlots();
+  renderSchoolList();
+}
+
+function updateSubmitBtn() {
+  const filled = volunteers.filter(Boolean).length;
+  const disabled = filled === 0;
+  document.getElementById('submitBtn').disabled = disabled;
+  document.getElementById('submitBtn').textContent = disabled ? '请先选择志愿' : `确认提交（${filled}个志愿）`;
+  document.getElementById('submitBtn2').disabled = disabled;
+  document.getElementById('submitBtn2').textContent = disabled ? '请先选择志愿' : `确认提交（${filled}个志愿）→`;
+}
+
+// ============================================================
+// BATCH TABS & SCHOOL LIST
+// ============================================================
+function switchBatch(batch) {
+  currentBatch = batch;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const txt = btn.textContent;
+    btn.classList.toggle('active',
+      (batch==='public' && txt.includes('公办')) ||
+      (batch==='private' && txt.includes('民办')) ||
+      (batch==='external' && txt.includes('外市')) ||
+      (batch==='special' && txt.includes('特色'))
+    );
+  });
+  renderSchoolList();
+}
+
+function getCurrentSchools() {
+  if (currentBatch === 'public') return PUBLIC_SCHOOLS;
+  if (currentBatch === 'private') return PRIVATE_SCHOOLS;
+  if (currentBatch === 'external') return EXTERNAL_SCHOOLS;
+  return SPECIAL_SCHOOLS;
+}
+
+function renderSchoolList() {
+  const schools = getCurrentSchools();
+  const container = document.getElementById('schoolListContainer');
+  const typeName = currentBatch==='public'?'公办普通高中':currentBatch==='private'?'民办普通高中':currentBatch==='external'?'外市普通高中':'特色/3+4贯通班';
+
+  let html = `<div class="section-title">📋 ${typeName}（${schools.length}所）</div>`;
+
+  schools.forEach((school, i) => {
+    const isSelected = volunteers.some(v => v && v.id === school.id);
+    const rankCls = i < 3 ? 'rk-gold' : i < 6 ? 'rk-silver' : i < 9 ? 'rk-bronze' : 'rk-default';
+    const rankTxt = i < 3 ? ['1','2','3'][i] : i+1;
+
+    html += `
+    <div class="school-card ${isSelected?'selected':''}" onclick="toggleSchool(${school.id})">
+      <div class="sc-rank ${rankCls}">${rankTxt}</div>
+      <div class="sc-info">
+        <div class="sc-name">
+          ${school.name}
+          ${school.isPenalty ? '<span class="tag pen">16大校</span>' : ''}
+          ${currentBatch==='public' ? '<span class="tag gong">公办</span>' : currentBatch==='private' ? '<span class="tag min">民办</span>' : currentBatch==='external' ? '<span class="tag" style="background:#FEF3C7;color:#92400E">外市</span>' : '<span class="tag spec">特色</span>'}
+        </div>
+        <div class="sc-meta">📍 ${school.location}</div>
+      </div>
+      <div class="sc-desc">${school.note}</div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function toggleSchool(schoolId) {
+  const existingSlot = volunteers.findIndex(v => v && v.id === schoolId);
+  if (existingSlot >= 0) {
+    removeVolunteer(existingSlot);
+    return;
+  }
+  const school = ALL_SCHOOLS.find(s => s.id === schoolId);
+  if (!school) return;
+  // Find first empty slot
+  const emptySlot = volunteers.findIndex(v => v === null);
+  if (emptySlot >= 0) {
+    addVolunteerToSlot(school, emptySlot);
+  } else {
+    alert('6个志愿已满，请先删除一个志愿');
+  }
+}
+
+// ============================================================
+// PREDICTION
+// ============================================================
+function generatePrediction() {
+  const score = student.score || 0;
+  const filled = volunteers.filter(Boolean);
+
+  if (filled.length === 0) {
+    document.getElementById('rhSchool').textContent = '— 暂无志愿 —';
+    document.getElementById('rhSub').textContent = '请先完成志愿填报';
+    document.getElementById('resultHeader').className = 'result-header';
+    return;
+  }
+
+  // Find admitted school
+  let admitted = null, admittedSlot = -1;
+  for (let i = 0; i < volunteers.length; i++) {
+    const s = volunteers[i];
+    if (!s) continue;
+    const needed = s.minScore + getPenalty(s, i);
+    if (score >= needed) { admitted = s; admittedSlot = i; break; }
+  }
+
+  const header = document.getElementById('resultHeader');
+  if (admitted) {
+    header.className = 'result-header success';
+    document.getElementById('rhSchool').textContent = admitted.name;
+    document.getElementById('rhSub').textContent = `第${['一','二','三','四','五','六'][admittedSlot]}志愿录取 · ${admitted.abbr}`;
+  } else {
+    header.className = 'result-header warning';
+    document.getElementById('rhSchool').textContent = '未能被志愿学校录取';
+    document.getElementById('rhSub').textContent = '分数未达任一志愿最低门槛';
+  }
+
+  // Summary
+  const level = score >= 730 ? 'high' : score >= 650 ? 'mid' : 'low';
+  const levelColor = score >= 730 ? 'var(--success)' : score >= 650 ? 'var(--warning)' : 'var(--danger)';
+  let matchCount = 0;
+  volunteers.forEach((s, i) => { if (s && score >= s.minScore + getPenalty(s, i)) matchCount++; });
+
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="summary-item">
+      <div class="si-label">你的分数</div>
+      <div class="si-value" style="color:${levelColor}">${score}</div>
+    </div>
+    <div class="summary-item">
+      <div class="si-label">可投档志愿</div>
+      <div class="si-value">${matchCount}/6</div>
+    </div>
+    <div class="summary-item">
+      <div class="si-label">普高控制线</div>
+      <div class="si-value" style="color:var(--primary)">530</div>
+    </div>
+    <div class="summary-item">
+      <div class="si-label">录取概率</div>
+      <div class="si-value" style="color:${admitted?'var(--success)':'var(--danger)'}">${admitted?'高':'低'}</div>
+    </div>
+  `;
+
+  // Detail predictions
+  let detailHtml = '';
+  volunteers.forEach((s, i) => {
+    if (!s) return;
+    const penalty = getPenalty(s, i);
+    const needed = s.minScore + penalty;
+    const diff = score - needed;
+    const pass = diff >= 0;
+    let dotCls = 'danger', barCls = 'low', status = '未达线', barColor = 'var(--danger)';
+    if (diff >= 30) { dotCls='pass'; barCls='high'; status='稳录'; barColor='var(--success)'; }
+    else if (diff >= 10) { dotCls='pass'; barCls='high'; status='较稳'; barColor='var(--success)'; }
+    else if (diff >= 0) { dotCls='warn'; barCls='mid'; status='有风险'; barColor='var(--warning)'; }
+
+    const prob = Math.min(100, Math.max(0, Math.round((score / needed) * 100 - (i * 5))));
+
+    detailHtml += `
+    <div class="predict-item">
+      <div class="pi-dot ${dotCls}"></div>
+      <div class="pi-info">
+        <div class="pi-school">
+          第${['一','二','三','四','五','六'][i]}志愿：${s.name}
+          <span class="tag ${s.isPenalty?'pen':'parallel'}">${s.isPenalty?(penalty>0?`+${penalty}分`:'16大校'):'平行志愿'}</span>
+        </div>
+        <div class="pi-detail">
+          需达 ${needed} 分 | 你 ${score} 分 | ${diff>=0?'超出 '+diff+' 分':'差 '+(-diff)+' 分'}
+        </div>
+        <div class="prob-bar"><div class="prob-fill" style="width:${Math.min(100,Math.max(5,prob))}%;background:${barColor}"></div></div>
+      </div>
+      <div class="pi-score">
+        <div class="num" style="color:${pass?'var(--success)':'var(--danger)'}">${needed}</div>
+        <div class="label">录取线</div>
+        <div style="font-size:11px;color:${pass?'var(--success)':'var(--danger)'};margin-top:2px">${pass?'✓ 有望':'✗ 未达'}</div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('predictDetail').innerHTML = detailHtml || '<div style="padding:20px;text-align:center;color:var(--text-3)">暂无志愿</div>';
+
+  // Advice
+  let advice = [];
+  if (score >= 730) {
+    advice.push({ icon:'🌟', title:'冲击顶尖学校', text:'你的分数竞争力很强，建议第一志愿填报莞中/东华公办，可将实验中学作为第二志愿。' });
+    advice.push({ icon:'⚠️', title:'注意志愿梯度', text:'虽然分数高，也要合理拉开梯度，避免所有志愿都填同一层次导致浪费。' });
+  } else if (score >= 650) {
+    advice.push({ icon:'📊', title:'稳中求进', text:'分数处于中上，建议第一志愿填报有把握的学校，第二志愿用"冲"的策略。' });
+    advice.push({ icon:'🏫', title:'关注民办', text:'东华民办、光明等优质民办学校分数略低，可以作为保底选择。' });
+  } else if (score >= 530) {
+    advice.push({ icon:'🛡️', title:'保底为上', text:'分数接近控制线，建议第一志愿填有把握的学校，最后两个志愿务必填民办保底。' });
+    advice.push({ icon:'📋', title:'考虑中职', text:'可以同时关注3+4贯通班或综合高中，为升学增加一条出路。' });
+  } else {
+    advice.push({ icon:'🏭', title:'关注中职', text:'建议重点考虑中职/技校，或关注3+4中本贯通班，有机会升读本科。' });
+    advice.push({ icon:'🔄', title:'关注补录', text:'部分学校补录阶段可能降低分数要求，可在补录阶段关注。' });
+  }
+
+  if (!admitted) {
+    advice.push({ icon:'🚨', title:'未达志愿线', text:`你的${score}分未达到所填任一志愿的最低门槛，建议降低志愿层次或增加民办保底。` });
+  } else if (admittedSlot >= 3) {
+    advice.push({ icon:'⚠️', title:'末位志愿录取', text:'你是靠后志愿被录取的，存在一定风险。下次模拟可尝试调整志愿顺序，将更有把握的学校往前放。' });
+  }
+
+  // Check if all volunteers are penalty schools - warn about梯度过小
+  const penaltyCount = volunteers.filter(v => v && v.isPenalty).length;
+  const nonPenaltyCount = volunteers.filter(v => v && !v.isPenalty).length;
+  if (penaltyCount >= 4 && nonPenaltyCount <= 1) {
+    advice.push({ icon:'📐', title:'志愿梯度建议', text:'你填了较多16大校，这些学校都有志愿加分。建议穿插一些平行志愿的民办学校作为保底，避免梯度不足导致滑档。' });
+  }
+
+  let adviceHtml = '';
+  advice.forEach(a => {
+    adviceHtml += `
+    <div class="advice-item">
+      <div class="ad-icon">${a.icon}</div>
+      <div class="ad-content">
+        <div class="ad-title">${a.title}</div>
+        <div class="ad-text">${a.text}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('adviceCard').innerHTML = adviceHtml;
+}
+
+// ============================================================
+// PICKER MODAL
+// ============================================================
+function openPicker(slotIndex) {
+  activePickerSlot = slotIndex;
+  const body = document.getElementById('pickerBody');
+  renderPickerList('');
+  document.getElementById('pickerSearch').value = '';
+  document.getElementById('schoolPicker').classList.add('show');
+}
+
+function renderPickerList(keyword) {
+  const body = document.getElementById('pickerBody');
+  const kw = keyword.trim().toLowerCase();
+  let filtered = ALL_SCHOOLS;
+  if (kw) {
+    filtered = ALL_SCHOOLS.filter(s =>
+      s.name.toLowerCase().includes(kw) ||
+      s.abbr.toLowerCase().includes(kw) ||
+      s.location.includes(kw)
+    );
+  }
+
+  let html = '';
+  filtered.forEach(school => {
+    const isSelected = volunteers.some(v => v && v.id === school.id);
+
+    html += `
+    <div class="school-card ${isSelected?'selected':''}" style="margin:0 16px 8px" onclick="${isSelected?'':'pickSchool('+school.id+')'}">
+      <div class="sc-info" style="flex:1">
+        <div class="sc-name">
+          ${school.name}
+          ${school.isPenalty ? '<span class="tag pen">16大校</span>' : '<span class="tag parallel">平行志愿</span>'}
+        </div>
+        <div class="sc-meta">📍 ${school.location}</div>
+      </div>
+      <div class="sc-desc">${school.note}</div>
+    </div>`;
+  });
+
+  if (filtered.length === 0) {
+    html = '<div style="padding:40px;text-align:center;color:var(--text-3)">未找到匹配的学校</div>';
+  }
+  body.innerHTML = html;
+}
+
+function filterPicker() {
+  renderPickerList(document.getElementById('pickerSearch').value);
+}
+
+function pickSchool(schoolId) {
+  const school = ALL_SCHOOLS.find(s => s.id === schoolId);
+  if (!school) return;
+  // Remove from other slots
+  volunteers = volunteers.map(v => (v && v.id === school.id) ? null : v);
+  volunteers[activePickerSlot] = school;
+  // Compact
+  const filled = volunteers.filter(Boolean);
+  while (filled.length < 6) filled.push(null);
+  volunteers = filled;
+  closePicker();
+  renderVolunteerSlots();
+  renderSchoolList();
+}
+
+function closePicker() {
+  document.getElementById('schoolPicker').classList.remove('show');
+  activePickerSlot = -1;
+}
+
+// ============================================================
+// ============================================================
+// RESET
+// ============================================================
+function resetAll() {
+  student = { name:'', phone:'', code:'', school:'', town:'', identity:'', score:0, rank:'' };
+  volunteers = [null, null, null, null, null, null];
+  document.getElementById('stName').value = '';
+  document.getElementById('stPhone').value = '';
+  document.getElementById('stCode').value = '';
+  document.getElementById('stSchool').value = '';
+  document.getElementById('stTown').value = '';
+  document.getElementById('stIdentity').value = '';
+  document.getElementById('stScore').value = '';
+  document.getElementById('stRank').value = '';
+  document.getElementById('studentPreview').style.display = 'none';
+  document.getElementById('aiDesc').textContent = '我会根据你的分数帮你分析每个志愿的录取概率。';
+  renderVolunteerSlots();
+  renderSchoolList();
+  goStep(1);
+}
+
+// ============================================================
+// AI CHAT MODULE
+// ============================================================
+
+// Constants
+const LOCAL_ADVICE_KEYWORDS = [
+  { words:['分数','能上','哪些学校','什么学校','能去','录取'], handler:'handleScoreAdvice' },
+  { words:['合理','怎么样','看看','评价','分析志愿','意见','建议'], handler:'handleReview' },
+  { words:['加分','志愿加分','16大校','规则','政策','梯度'], handler:'handlePenalty' },
+  { words:['冲稳保','搭配','顺序','排序','怎么填','如何填'], handler:'handleStrategy' },
+  { words:['学校','介绍','详情','怎么样','好不好','特色','地址'], handler:'handleSchoolInfo' },
+  { words:['分数线','录取线','往年','去年','2025','历史'], handler:'handleHistoryScore' },
+  { words:['保底','民办','中职','3+4','贯通'], handler:'handleBackup' },
+  { words:['你好','hi','嗨','hello','在吗','你是谁'], handler:'handleGreeting' },
+  { words:['谢谢','感谢','懂了','明白了','清楚','ok'], handler:'handleThanks' },
+  { words:['滑档','落榜','没录','补录','征集'], handler:'handleFallback' },
+  { words:['毅乐','助手'], handler:'handleIdentity' },
+  { words:['流程','步骤','怎么录取','录取机制','如何录取','录取规则'], handler:'handleProcess' },
+  { words:['随迁','非户籍','外地','积分','异地'], handler:'handleIdentityPolicy' },
+];
+
+const SUGGESTED_QUESTIONS = [
+  '我的分数能上什么学校？',
+  '帮我分析志愿合理吗？',
+  '什么是志愿加分规则？',
+  '冲稳保怎么搭配？',
+  '有哪些保底学校推荐？',
+  '东莞中考录取流程是怎样的？',
+  '本地生和随迁子女录取有区别吗？',
+];
+
+let chatHistory = [];
+let chatApiMode = false;
+
+function buildSystemPrompt() {
+  const s = getStudentData();
+  const idName = IDENTITY_MAP[s.identity] || '考生';
+  const filled = volunteers.filter(Boolean);
+
+  let p = `你是"毅乐"，专业的中考志愿AI助手。用亲切、鼓励的语气回答，每次回答要有温度、有数据支撑。
+
+【东莞中考录取规则】
+- 16大校+东华光明公费：第1志愿=0加分，2志愿+5，3志愿+10，4志愿+15，5志愿+20，6志愿+25
+- 其他学校：平行志愿，无加分
+- 普高最低控制线：2025年530分
+- 录取批次：提前批→第一批（普高）→第二批→第三批
+- 同分比较顺序：语数英总分→语文→数学→英语
+- 随迁子女（非户籍）部分公办名额有限，分数线可能上浮
+
+【公办普高名单（26所）】\n`;
+  PUBLIC_SCHOOLS.forEach(s => { p += `- ${s.name}（预估:${s.minScore}分，${s.location}，${s.note}${s.isPenalty?'·16大校':''}）\n`; });
+  p += '\n【民办普高名单（27所）】\n';
+  PRIVATE_SCHOOLS.forEach(s => { p += `- ${s.name}（预估:${s.minScore}分，${s.location}，${s.note}）\n`; });
+  p += '\n【特色/3+4（6所）】\n';
+  SPECIAL_SCHOOLS.forEach(s => { p += `- ${s.name}（预估:${s.minScore}分，${s.location}，${s.note}）\n`; });
+
+  p += `\n【当前用户】
+姓名:${s.name||'未填'} 学校:${s.school||'未填'} 镇街:${s.town||'未填'}
+身份:${idName} 分数:${s.score||'未填'}分 排名:${s.rank||'未填'}\n`;
+
+  if (filled.length > 0) {
+    p += '\n【已填志愿】\n';
+    volunteers.forEach((v,i) => {
+      if (v) {
+        const pen = getPenalty(v,i);
+        p += `第${['一','二','三','四','五','六'][i]}志愿：${v.name}，需${v.minScore+pen}分（最低${v.minScore}+加分${pen}）\n`;
+      }
+    });
+  }
+
+  p += '\n回答要求：给出有数据支撑的专业建议（3-5句），指出关键数据，结尾加😊或💡';
+  return p;
+}
+
+function getStudentData() {
+  return {
+    name: (document.getElementById('stName')?.value||'').trim(),
+    phone: (document.getElementById('stPhone')?.value||'').trim(),
+    school: document.getElementById('stSchool')?.value||'',
+    town: document.getElementById('stTown')?.value||'',
+    identity: document.getElementById('stIdentity')?.value||'',
+    score: document.getElementById('stScore')?.value||'',
+    rank: document.getElementById('stRank')?.value||''
+  };
+}
+
+// Toggle chat
+function toggleChat() {
+  const ov = document.getElementById('chatOverlay');
+  const isOpen = ov.classList.toggle('open');
+  if (isOpen) {
+    loadSuggestions();
+    setTimeout(() => document.getElementById('chatInput')?.focus(), 400);
+    updateChatStatus();
+  }
+}
+
+function loadSuggestions() {
+  const container = document.getElementById('chatSuggestions');
+  container.innerHTML = SUGGESTED_QUESTIONS.map(q =>
+    `<button class="chat-sg-btn" onclick="quickAsk('${q.replace(/'/g,"\\'")}')">${q}</button>`
+  ).join('');
+}
+
+function quickAsk(question) {
+  document.getElementById('chatInput').value = question;
+  sendChatMsg();
+}
+
+function sendChatMsg() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMsg('user', text);
+  showTyping();
+  document.getElementById('chatSendBtn').disabled = true;
+
+  // Decide mode
+  setTimeout(async () => {
+    try {
+      if (chatApiMode) {
+        await sendToAPI(text);
+      } else {
+        await localReply(text);
+      }
+    } catch(e) {
+      hideTyping();
+      addMsg('ai', '😅 出错了，请稍后再试');
+    }
+    document.getElementById('chatSendBtn').disabled = false;
+  }, 200);
+}
+
+function addMsg(role, text) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  const cls = role === 'ai' ? 'ai' : 'user';
+  if (role === 'ai') {
+    div.innerHTML = `<div class="ca-avatar ai"><img src="ai_avatar.png" alt="AI毅乐"></div><div class="ca-bub">${text}</div>`;
+  } else {
+    div.innerHTML = `<div class="ca-avatar user">👤</div><div class="ca-bub">${text}</div>`;
+  }
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  chatHistory.push({role, content: text});
+}
+
+function showTyping() {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ai';
+  div.id = 'chatTyping';
+  div.innerHTML = '<div class="ca-avatar ai"><img src="ai_avatar.png" alt="AI毅乐"></div><div class="ca-bub"><div class="chat-typing"><span></span><span></span><span></span></div></div>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+function hideTyping() {
+  const el = document.getElementById('chatTyping');
+  if (el) el.remove();
+}
+
+// ============ LOCAL MODE ============
+
+async function localReply(text) {
+  // Check keywords from MOST specific to general
+  const tl = text.toLowerCase();
+
+  // Check matched keyword handler
+  for (const rule of LOCAL_ADVICE_KEYWORDS) {
+    if (rule.words.some(w => tl.includes(w))) {
+      hideTyping();
+      const reply = await window[rule.handler](text);
+      addMsg('ai', reply);
+      return;
+    }
+  }
+
+  // Fallback
+  hideTyping();
+  addMsg('ai', getGenericReply(text));
+}
+
+function getScore() { return parseInt(document.getElementById('stScore')?.value) || 0; }
+
+function hasStudentData() {
+  const s = getStudentData();
+  return s.name || s.score || volunteers.some(v => v);
+}
+
+async function handleScoreAdvice(text) {
+  const score = getScore();
+  const sd = getStudentData();
+  const name = sd.name || '同学';
+  if (!score) return `${name}，你还没有填写分数哦！先去第1步填写模考分数和成绩排名，我才能帮你精准分析能上什么学校。😊`;
+
+  // 按梯队整理学校
+  const tier1 = PUBLIC_SCHOOLS.filter(s => s.minScore >= 710).sort((a,b) => b.minScore - a.minScore);
+  const tier2 = PUBLIC_SCHOOLS.filter(s => s.minScore >= 680 && s.minScore < 710).sort((a,b) => b.minScore - a.minScore);
+  const tier3 = PUBLIC_SCHOOLS.filter(s => s.minScore >= 640 && s.minScore < 680).sort((a,b) => b.minScore - a.minScore);
+  const tier4 = PUBLIC_SCHOOLS.filter(s => s.minScore < 640).sort((a,b) => b.minScore - a.minScore);
+
+  let reply = `🎯 **${name}的分数分析（${score}分）**\n\n`;
+
+  // 1. 总体定位
+  if (score >= 720) {
+    reply += '🌟 **顶尖梯队** — 你的分数处于全市前列！可以冲击东莞最顶尖的高中。\n\n';
+    const canTop = tier1.filter(s => score >= s.minScore);
+    if (canTop.length > 0) {
+      reply += `✅ **可达 · 第一梯队（${canTop.length}所）**\n`;
+      canTop.forEach(s => reply += `  · ${s.name}（${s.minScore}分）${s.location}\n`);
+    }
+    const nearTop = tier1.filter(s => score < s.minScore && score >= s.minScore - 10);
+    if (nearTop.length > 0) {
+      reply += `\n⚠️ **临界 · 第一梯队（差0-10分）**\n`;
+      nearTop.forEach(s => reply += `  · ${s.name}（需${s.minScore}分，差${s.minScore-score}分）\n`);
+    }
+    reply += `\n📊 第二梯队（${tier2[0]?.name||''}等）：对你来说属于**稳妥层**\n`;
+  } else if (score >= 680) {
+    reply += '🥇 **第二梯队** — 你的分数在中上水平，有较大的选择空间。\n\n';
+    const reachT1 = tier1.filter(s => score >= s.minScore);
+    const reachT2 = tier2.filter(s => score >= s.minScore);
+    const reachT3 = tier3.filter(s => score >= s.minScore);
+    if (reachT1.length > 0) {
+      reply += `✅ **可达 · 第一梯队（${reachT1.length}所）**\n`;
+      reachT1.forEach(s => reply += `  · ${s.name}（${s.minScore}分）\n`);
+    }
+    reply += `\n✅ **保底 · 第二至三梯队**（${reachT2.length + reachT3.length}所）\n`;
+    reply += `  ${tier2[0]?.name||''}（${tier2[0]?.minScore||''}分）~ ${tier3[tier3.length-1]?.name||''}（${tier3[tier3.length-1]?.minScore||''}分）\n`;
+  } else if (score >= 640) {
+    reply += '🥈 **第三梯队** — 你的分数处于中等段位，需要精打细算填报。\n\n';
+    const reachT3 = PUBLIC_SCHOOLS.filter(s => score >= s.minScore && s.minScore >= 620).sort((a,b) => b.minScore - a.minScore);
+    reply += `✅ **可选学校**（${reachT3.length}所）：\n`;
+    reachT3.slice(0,6).forEach(s => reply += `  · ${s.abbr}（${s.minScore}分）\n`);
+    reply += `\n📌 这个分数段竞争激烈，一定要用好**加分规则**把第一志愿的利益最大化。\n`;
+  } else if (score >= 530) {
+    reply += '🥉 **保底段位** — 分数在普高控制线附近，策略以**稳**为主。\n\n';
+    const reach = PUBLIC_SCHOOLS.filter(s => score >= s.minScore && s.minScore < 620).sort((a,b) => b.minScore - a.minScore);
+    if (reach.length > 0) {
+      reply += `✅ **可达公办**（${reach.length}所）：\n`;
+      reach.slice(0,5).forEach(s => reply += `  · ${s.abbr}（${s.minScore}分）\n`);
+    }
+    reply += '\n🛡️ 建议重点关注**民办学校和3+4中本贯通**作为保底方案。\n';
+  } else {
+    reply += '⚠️ 分数在普高最低控制线（530分）以下。\n\n';
+    reply += '🎓 **3+4中本贯通**（前3年中职+后4年本科，直通本科学历）：\n';
+    SPECIAL_SCHOOLS.filter(s => s.name.includes('3+4')).forEach(s => {
+      reply += `  · ${s.name}（约${s.minScore}分）${s.note}\n`;
+    });
+    reply += '\n🏫 **综合高中**试点也是不错的选择，可以冲本科。\n';
+    reply += '\n💪 不要灰心！3+4毕业拿全日制本科文凭，和普高升本科是一样的学历层次！\n';
+  }
+
+  // 2. 身份相关建议
+  const identityName = (IDENTITY_MAP[sd.identity] || '').replace(/生$/, '');
+  if (sd.identity === 'qianyi') {
+    reply += `\n📋 **注意**：你是随迁子女身份，部分公办普高名额有限制，建议在填志愿前查清楚目标学校对随迁子女的录取名额。\n`;
+  } else if (sd.identity === 'gangao' || sd.identity === 'taiwan') {
+    reply += `\n📋 **特情**：港澳台籍考生有独立的升学通道（华侨港澳台联考），建议同时关注联考政策。\n`;
+  }
+
+  // 3. 排名参考
+  const rank = sd.rank;
+  if (rank) {
+    reply += `\n📊 **排名参考**：你的排名约**全市 ${rank} 名**，可对照官方公布的各校录取排位做交叉验证。\n`;
+  }
+
+  reply += '\n💡 选好志愿后，点「帮我分析志愿合理吗」我帮你做详细评估！😊';
+  return reply;
+}
+
+async function handleReview() {
+  const filled = volunteers.filter(Boolean);
+  const sd = getStudentData();
+  const name = sd.name || '同学';
+  if (filled.length === 0) return `${name}，你还没有选择志愿呢！先去第2步选择6个志愿学校，选好后我来帮你做全面评估 😊`;
+
+  const score = getScore();
+  let reply = `📋 **${name}的志愿方案分析**\n\n`;
+  let problems = [];
+  let scoreGrade = 0; // 评分
+
+  // 逐个志愿分析
+  let prevMinScore = Infinity;
+  let gradientOk = true;
+  volunteers.forEach((v,i) => {
+    if (!v) { problems.push(`第${['一','二','三','四','五','六'][i]}志愿未填`); return; }
+    const pen = getPenalty(v,i);
+    const needed = v.minScore + pen;
+    const diff = score - needed;
+    if (diff < 0) problems.push(`第${['一','二','三','四','五','六'][i]}志愿「${v.abbr}」需${needed}分，当前差${-diff}分`);
+
+    // 检查梯度是否合理（后一个志愿分数不应高于前一个）
+    if (v.minScore > prevMinScore) {
+      gradientOk = false;
+      problems.push(`第${i+1}志愿「${v.abbr}」(${v.minScore}分)高于前一志愿，建议从高到低排列`);
+    }
+    prevMinScore = v.minScore;
+  });
+
+  // 生成方案表格
+  reply += '┌──────────┬──────────┬──────┐\n';
+  reply += '│  志愿    │  学校    │ 状态  │\n';
+  reply += '├──────────┼──────────┼──────┤\n';
+  volunteers.forEach((v,i) => {
+    if (!v) {
+      reply += `│ 第${['一','二','三','四','五','六'][i]}志愿 │  —      │ ⬜️   │\n`;
+      scoreGrade -= 10;
+      return;
+    }
+    const pen = getPenalty(v,i);
+    const needed = v.minScore + pen;
+    const diff = score - needed;
+    let status = diff >= 30 ? '✅ 稳录' : diff >= 15 ? '🟢 稳妥' : diff >= 0 ? '🟡 可冲' : '🔴 未达';
+    if (status === '✅ 稳录' || status === '🟢 稳妥') scoreGrade += 15;
+    else if (status === '🟡 可冲') scoreGrade += 5;
+    else scoreGrade -= 10;
+    reply += `│ 第${['一','二','三','四','五','六'][i]}志愿 │ ${v.abbr.padEnd(8)}│ ${status} │\n`;
+    reply += `│        │ (需${needed}分${pen>0?'+'+pen:''})│       │\n`;
+  });
+  reply += '└──────────┴──────────┴──────┘\n';
+
+  // 评分
+  let grade;
+  if (filled.length < 3) grade = 'D';
+  else if (scoreGrade <= 0) grade = 'D';
+  else if (scoreGrade <= 30) grade = 'C';
+  else if (scoreGrade <= 50) grade = 'B';
+  else if (scoreGrade <= 70) grade = 'B+';
+  else grade = 'A';
+
+  reply += `\n📊 **综合评分**：${grade}`;
+  if (grade === 'A') reply += ' 🎉 非常优秀的方案！';
+  else if (grade === 'B+' || grade === 'B') reply += ' 👍 方案不错，稍作调整会更理想';
+  else if (grade === 'C') reply += ' ⚠️ 方案有一定风险，建议优化';
+  else reply += ' 🔴 风险较高，需要大幅调整';
+
+  // 检查其他问题
+  const penaltyCount = filled.filter(v => v.isPenalty).length;
+  if (penaltyCount >= 4) problems.push('填了较多16大校（4个以上），建议穿插平行志愿学校做保底');
+
+  const emptyCount = volunteers.filter(v => !v).length;
+  if (emptyCount > 0) problems.push(`还有${emptyCount}个志愿未填，尽量填满6个志愿增加录取机会`);
+
+  if (!gradientOk) problems.push('⚠️ 志愿顺序建议从高分到低分排列，确保梯度合理');
+
+  // 检查第一志愿是否是最优选择
+  const first = volunteers[0];
+  if (first && !first.isPenalty) {
+    problems.push(`第一志愿「${first.abbr}」非16大校，建议把最想冲的16大校放在第1志愿（利用0加分优势）`);
+  }
+
+  if (problems.length > 0) {
+    reply += '\n\n⚠️ **改进建议**\n';
+    problems.forEach(p => { reply += `· ${p}\n`; });
+  } else {
+    reply += '\n\n✅ **没有发现问题**，你的志愿方案很合理！祝你顺利上岸！🎉';
+  }
+
+  reply += '\n\n💡 如需调整志愿，点击对应志愿卡片重新选择即可。';
+  return reply;
+}
+
+async function handlePenalty() {
+  return `📐 **东莞中考志愿加分规则详解**
+
+**什么是加分规则？**
+填报16大校 + 东华光明公费生时，放在不同的志愿位置会有不同的加分（其实就是少扣分）：
+
+**加分对照表**
+· 第1志愿 → +0分（正常录取，最划算！）
+· 第2志愿 → +5分（这就是代价）
+· 第3志愿 → +10分
+· 第4志愿 → +15分
+· 第5志愿 → +20分
+· 第6志愿 → +25分
+
+**📌 16大校名单**
+莞中、松山湖、未来学校、一中、高级、六中、实验、外国语、石龙、万江、常平、虎门、厚街、塘厦、麻涌、长安
+
+**📌 适用民办**
+东华高级中学（东城+生态园）公费生、光明中学公费生
+
+**📋 非16大校呢？**
+其他所有学校均为**平行志愿**，填在第几志愿都一样，不加分也不扣分。
+
+**💡 实战举例**
+假设你的分数是 710 分，想填莞中（723分）：
+· 第1志愿填莞中 → 需 723 分 → ❌ 差13分
+· 第2志愿填莞中 → 需 723 + 5 = 728 分 → ❌ 差18分
+→ 所以分数不够的话，放在第1志愿反而"损失最小"
+
+**✅ 正确策略**
+冲刺学校放第1志愿（利用0加分），稳妥学校放第2-4志愿，保底学校放第5-6志愿。`;
+}
+
+async function handleStrategy() {
+  const score = getScore();
+  const sd = getStudentData();
+  const name = sd.name || '同学';
+  if (!score) return `${name}，请先在第1步填写分数，我才能帮你制定冲稳保策略哦！😊`;
+
+  let reply = `🎯 **${name}的冲稳保策略（${score}分）**\n\n`;
+
+  const identityNote = sd.identity === 'qianyi' ? '（随迁子女注意：部分学校名额有限，务必提前确认）' : '';
+
+  if (score >= 730) {
+    reply += '🚀 **冲刺层**（第1-2志愿）：莞中、松山湖（723-722分）\n';
+    reply += '  → 利用第1志愿0加分规则，优势最大化\n';
+    reply += '✅ **稳妥层**（第3-4志愿）：未来学校、一中（720-710分）\n';
+    reply += '  → 这几所学校对你来说比较稳妥，命中率很高\n';
+    reply += '🛡️ **保底层**（第5-6志愿）：高级、实验、外国语（700-680分）\n';
+    reply += '  → 保证录取，防止意外滑档\n';
+    reply += `\n🌟 **特点**：你的分数在全市属于前5%！第一志愿完全可以冲击最热门的莞中、松湖。${identityNote}`;
+  } else if (score >= 710) {
+    reply += '🚀 **冲刺层**（第1志愿）：莞中、松山湖（723-722分）\n';
+    reply += '  → 利用加分规则，差5-10分也有机会\n';
+    reply += '✅ **稳妥层**（第2-4志愿）：未来学校、一中（720-710分）\n';
+    reply += '  → 这是你的主力区间，能上其中一所就很理想\n';
+    reply += '🛡️ **保底层**（第5-6志愿）：高级、实验（700-690分）\n';
+    reply += '  → 确保万无一失\n';
+    reply += `\n📊 **策略要点**：第1志愿冲高，中间稳扎稳打，后面兜底。${identityNote}`;
+  } else if (score >= 680) {
+    reply += '🚀 **冲刺层**（第1志愿）：一中、高级、实验（710-698分）\n';
+    reply += '  → 利用16大校加分规则，第1志愿选1所最想去的\n';
+    reply += '✅ **稳妥层**（第2-4志愿）：六中、外国语、龙中等（690-660分）\n';
+    reply += '  → 与你分数匹配的学校，录取概率大\n';
+    reply += '🛡️ **保底层**（第5-6志愿）：万江、常平、虎中等（650-630分）\n';
+    reply += '  → 确保有学可上\n';
+    reply += `\n💡 **关键提醒**：${score}分处于第二梯队头部，竞争激烈。第3志愿之后务必拉开15分以上的梯度。${identityNote}`;
+  } else if (score >= 640) {
+    reply += '🚀 **冲刺层**（第1志愿）：选1所比你高10分的学校\n';
+    reply += '  → 例如六中（683分）、外国语（676分）等\n';
+    reply += '✅ **稳妥层**（第2-4志愿）：选与你分数匹配的学校\n';
+    reply += '  → 万江、常平、虎中、厚街（650-635分）\n';
+    reply += '🛡️ **保底层**（第5-6志愿）：塘厦、麻涌、长安等（625-610分）\n';
+    reply += '  → 这个层次务必填满，避免滑档\n';
+    reply += `\n⚠️ **注意**：640-680分段的考生最密集，一定要利用好平行志愿的优势，多填有把握的学校。${identityNote}`;
+  } else if (score >= 530) {
+    reply += '⚠️ 分数接近普高控制线（530分），策略以**稳保**为核心。\n\n';
+    reply += '✅ **稳妥层**（第1-3志愿）：填与你分数最接近的公办学校\n';
+    reply += '  → 可关注中下梯队的公办普高（600-530分）\n';
+    reply += '🛡️ **保底层**（第4-6志愿）：\n';
+    reply += '  → 优先选择民办普高（如丰泰580分、海东570分等）\n';
+    reply += '  → 同时关注3+4中本贯通班，同样可以升本科\n';
+    reply += `\n📌 你的目标应该是**确保有普高读**，在此前提下争取更好的选择。${identityNote}`;
+  } else {
+    reply += '⚠️ 分数目前在530分以下，普高控制线外。\n\n';
+    reply += '🎓 **Plan A：3+4中本贯通**\n';
+    reply += '  · 东莞理工学校3+4（对接广东轻工职业技术大学）\n';
+    reply += '  · 机电工程学校3+4（同样对接全日制本科）\n';
+    reply += '  ⭐ 优势：7年拿本科文凭，与普通本科同等学历！\n\n';
+    reply += '🏫 **Plan B：综合高中**\n';
+    reply += '  · 商业学校综合高中班（普高学籍，可参加高考）\n\n';
+    reply += '🏢 **Plan C：中职学校**\n';
+    reply += '  · 可以通过高职高考（3+证书）升大专/本科\n';
+    reply += '\n💪 **别灰心**！3+4贯通班升学路径很成熟，毕业后拿全日制本科文凭。很多同学这条路走得比普通高中更顺！';
+  }
+
+  reply += '\n\n📐 **核心原则**：志愿从高到低排列形成梯度，相邻志愿差5-10分最理想。';
+  return reply;
+}
+
+async function handleSchoolInfo(text) {
+  const all = [...PUBLIC_SCHOOLS, ...PRIVATE_SCHOOLS, ...SPECIAL_SCHOOLS];
+  const tierLabels = {
+    710: '🥇 第一梯队（顶尖名校）',
+    680: '🥈 第二梯队',
+    640: '🥉 第三梯队',
+    530: '🏅 第四梯队'
+  };
+  for (const s of all) {
+    if (text.includes(s.name) || text.includes(s.abbr)) {
+      // 确定梯队
+      let tier = '';
+      if (s.isPenalty) tier = '🏷️ 16大校 · 志愿有加分';
+      else tier = '📋 平行志愿学校';
+
+      let rateInfo = '';
+      // 从 shengxue_data 尝试获取升学率信息（如果可用）
+      if (typeof shengxueData !== 'undefined') {
+        const sx = shengxueData.find(d => d.name.includes(s.abbr) || s.name.includes(d.name));
+        if (sx) {
+          rateInfo = `\n📊 升学数据：特重本率 ${sx.specialRate}，本科率 ${sx.benkeRate}`;
+        }
+      }
+
+      return `📚 **${s.name}**
+📍 ${s.location}
+📌 预估最低分：**${s.minScore}分**
+${tier}
+${s.note}${rateInfo}
+
+💡 了解更多？去「升学数据」页面查看完整升学率数据，或去「往年录取分数」看历年分数线。`;
+    }
+  }
+  return `目前系统收录了 ${all.length} 所学校：
+🏫 公办 ${PUBLIC_SCHOOLS.length} 所（含16大校）
+🏢 民办 ${PRIVATE_SCHOOLS.length} 所
+🎓 特色/3+4共 ${SPECIAL_SCHOOLS.length} 所
+
+你想了解哪所学校？直接告诉我学校全称或简称，比如"莞中""东华""松山湖"等。😊
+
+💡 也可去「升学数据」或「往年录取分数」页面查看完整信息。`;
+}
+
+async function handleHistoryScore() {
+  return '各学校历年录取分数线已整理在专属页面 👉 点击上方「往年录取分数」按钮查看！涵盖2022-2025年公办/民办完整数据。📈';
+}
+
+async function handleBackup() {
+  const score = getScore();
+  const sd = getStudentData();
+  const name = sd.name || '同学';
+
+  let reply = `🛡️ **${name}的保底方案**\n\n`;
+
+  if (!score) {
+    reply += '（建议先填分数，推荐会更精准）\n\n';
+  }
+
+  // 民办推荐
+  const privates = PRIVATE_SCHOOLS.sort((a,b) => b.minScore - a.minScore)
+    .filter(s => !score || score >= s.minScore - 30)
+    .slice(0,6);
+
+  reply += '🏢 **民办普高**（学费较高，录取相对灵活）\n';
+  privates.forEach(s => {
+    const tag = score && score >= s.minScore ? '✅' : score && score >= s.minScore - 20 ? '⚠️' : '📌';
+    reply += `  ${tag} ${s.name}（约${s.minScore}分）— ${s.note}\n`;
+  });
+
+  // 3+4推荐
+  const specials = SPECIAL_SCHOOLS.filter(s => s.name.includes('3+4'));
+  reply += '\n🎓 **3+4中本贯通**（3年中职+4年本科，拿全日制本科文凭）\n';
+  specials.forEach(s => {
+    const tag = !score || score >= s.minScore ? '✅' : '⚠️';
+    reply += `  ${tag} ${s.name}（约${s.minScore}分）— ${s.note}\n`;
+  });
+
+  // 综合高中
+  const zonghe = SPECIAL_SCHOOLS.filter(s => s.name.includes('综合'));
+  if (zonghe.length > 0) {
+    reply += '\n🏫 **综合高中试点**（有普高学籍，可考本科）\n';
+    zonghe.forEach(s => reply += `  📌 ${s.name}（约${s.minScore}分）— ${s.note}\n`);
+  }
+
+  reply += '\n💡 **保底策略**：第5-6志愿填民办普高或3+4，确保有学可上。\n';
+  reply += '📌 民办普高虽然学费高，但录取线相对公办低，是重要的保底选择。\n';
+  reply += '🎯 3+4贯通班毕业拿全日制本科文凭，性价比很高！';
+
+  return reply;
+}
+
+async function handleGreeting() {
+  const sd = getStudentData();
+  let name = sd.name || '同学';
+  const hasScore = !!sd.score;
+  const hasVolunteers = volunteers.some(v => v);
+
+  let reply = `嗨，${name}！👋 我是**毅乐**，你的专属中考志愿AI助手。\n\n`;
+
+  if (sd.name || sd.score || sd.school) {
+    reply += `我看到你已经填写了基本信息`;
+    if (sd.school) reply += `（${sd.school}）`;
+    if (sd.score) reply += `，模考 ${sd.score} 分`;
+    reply += `。\n\n`;
+  }
+
+  reply += `我可以帮你做这些事：\n`;
+  reply += `📊 **分数分析** — 你的分数能上哪些学校？\n`;
+  reply += `📋 **志愿评估** — 填报方案是否合理？有没有风险？\n`;
+  reply += `🎯 **冲稳保策略** — 如何安排志愿顺序最有利？\n`;
+  reply += `❓ **规则答疑** — 加分规则、滑档、3+4贯通等政策解读\n\n`;
+
+  if (!hasScore) {
+    reply += `⚠️ 提醒：你还没填分数哦！先去第1步填写，我就能帮你做精准分析。\n\n`;
+  }
+  if (!hasVolunteers) {
+    reply += `📝 选好6个志愿后告诉我「帮我分析志愿」，我来给你做全面评估！\n\n`;
+  }
+
+  reply += `想从什么开始？直接问我就行！😊`;
+  return reply;
+}
+
+async function handleThanks() {
+  const replies = [
+    '不客气！祝你中考顺利，金榜题名！🎉💪 有问题随时找我！',
+    '别客气！祝你顺利考上理想高中！🌟 还有什么不懂的随时问！',
+    '应该的！有什么问题尽管问，我都在！🔥 中考加油！',
+    '加油！你一定能考上心仪的高中！有任何新想法也可以再来问我 😄',
+  ];
+  return replies[Math.floor(Math.random() * replies.length)];
+}
+
+async function handleFallback() {
+  return '🔄 **关于滑档与补录**\n\n' +
+    '**什么是滑档？**\n' +
+    '滑档是指你填报的6个志愿全部没有达到录取线，导致本轮无法被普高录取。\n\n' +
+    '🛡️ **预防滑档的4个关键**\n' +
+    '1️⃣ 志愿拉开梯度（冲-稳-保），相邻志愿分差保持5-10分\n' +
+    '2️⃣ 第5-6志愿务必选100%有把握的学校作为**绝对保底**\n' +
+    '3️⃣ 不要全部填报同一层次的学校（会集体滑档）\n' +
+    '4️⃣ 建议至少填1-2所民办普高或3+4贯通作为最后保障\n\n' +
+    '🔄 **万一滑档怎么办？**\n' +
+    '· 关注各校**补录（征集志愿）**通知，部分学校会降分补录\n' +
+    '· 补录通常在正式录取后1-2周内进行\n' +
+    '· 可考虑民办普高、3+4贯通或优质中职学校\n\n' +
+    '💡 **提前预防最重要**：现在就用我的「帮我分析志愿合理吗」功能做检查，发现问题及时调整！';
+}
+
+async function handleIdentity() {
+  const replies = [
+    '我是**毅乐** ⭐，你的专属中考志愿AI助手！\n\n📚 我熟悉东莞中考所有关键信息：\n· 全市56+所高中的录取分数线和招生数据\n· 16大校加分录取规则\n· 3+4中本贯通等特色升学路径\n· 随迁子女、户籍生等不同身份的录取差异\n\n有什么问题尽管问我！😊',
+    '我是毅乐！专注东莞中考志愿填报的AI助手 🎯\n\n我的数据覆盖东莞所有公办/民办普高和特色办学项目，可以帮你做分数分析、志愿评估和填报策略。\n\n有什么需要帮忙的？直接问我就行！',
+  ];
+  return replies[Math.floor(Math.random() * replies.length)];
+}
+
+async function handleProcess() {
+  return '📋 **东莞中考录取流程**\n\n' +
+    '**1. 填报志愿（考前）**\n' +
+    '· 6个志愿，分批次：提前批→第一批→第二批→第三批\n' +
+    '· 第一批（公办/民办普高）是核心批次\n\n' +
+    '**2. 录取规则**\n' +
+    '· **梯度志愿**（16大校+东华光明公费）：第1志愿优先，第2志愿起有加分\n' +
+    '· **平行志愿**（其他学校）：分数优先，遵循志愿顺序\n\n' +
+    '**3. 录取流程**\n' +
+    '· 全市统一划定普高最低控制线（2025年530分）\n' +
+    '· 按分数从高到低依次投档\n' +
+    '· 同分按：语数英总分→语文→数学→英语单科成绩比较\n\n' +
+    '**4. 补录**\n' +
+    '· 正式录取后未完成招生计划的学校会进行补录\n' +
+    '· 补录通常降分幅度不大，建议提前做好志愿规划\n\n' +
+    '💡 不懂的地方直接问我！';
+}
+
+async function handleIdentityPolicy() {
+  return '📋 **随迁子女（非东莞户籍）中考政策**\n\n' +
+    '**基本要求**\n' +
+    '· 随迁子女可在东莞参加中考并报考普高\n' +
+    '· 需满足：在东莞有3年完整初中学籍\n\n' +
+    '**与户籍生的主要区别**\n' +
+    '1️⃣ 部分公办普高对随迁子女有名额限制\n' +
+    '2️⃣ 录取分数线可能高于户籍生（视学校而定）\n' +
+    '3️⃣ 16大校中部分学校对随迁子女有独立招生计划\n\n' +
+    '**报考建议**\n' +
+    '✅ 优先选择对随迁子女招生名额多的学校\n' +
+    '✅ 分数比户籍生建议多留5-10分的余量\n' +
+    '✅ 民办普高对随迁子女无额外限制，可作为重要保底\n' +
+    '✅ 3+4中本贯通对户籍/非户籍一视同仁\n\n' +
+    '📌 具体各校的随迁子女招生名额，建议查看教育局官方发布的招生计划。';
+}
+
+function getGenericReply(text) {
+  const replies = [
+    '嗯，这个问题有点特别 🤔 不过我对东莞中考志愿填报最了解！要不试试问：\n· "我的分数能上什么学校"\n· "帮我分析志愿"\n· "冲稳保怎么搭配"\n这些我都能给你专业分析！😊',
+    '我专攻东莞中考志愿填报，这些问题我更在行👇\n📊 分数能上哪些学校\n📋 评估你的志愿方案\n🎯 冲稳保策略\n📐 加分规则解读\n试试直接问我上面这些吧！💡',
+    '目前我主要专注于东莞中考志愿填报领域。不过我可以帮你做这些事👇\n\n✅ 分数匹配学校分析\n✅ 志愿方案风险评估\n✅ 填报策略定制\n✅ 录取规则答疑\n\n你想了解哪个方面？😊',
+    '🤔 这个我不太确定呢。但我保证这些我绝对是专家👇\n\n🔹 分数分析 — 你的分数能报哪些学校\n🔹 志愿评估 — 帮你查找方案漏洞\n🔹 策略建议 — 冲稳保如何搭配\n🔹 规则解读 — 加分、滑档、补录\n\n想试试哪个？直接告诉我！',
+    '💡 我目前的知识集中在东莞中考志愿填报，不过这个领域我可以说是"活字典"级别的！\n\n📌 推荐你试试：\n· 输入你的分数，我帮你分析能上什么学校\n· 填好志愿后，让我评估一下方案风险\n· 不了解规则？问问加分、3+4、保底等\n\n来吧，试试看！👇',
+  ];
+  return replies[Math.floor(Math.random() * replies.length)];
+}
+
+// ============ API MODE ============
+
+async function sendToAPI(text) {
+  const config = getApiConfig();
+  if (!config) {
+    chatApiMode = false;
+    updateChatStatus();
+    hideTyping();
+    addMsg('ai', 'API配置有误，已切换到本地模式继续为你服务 😊');
+    await localReply(text);
+    return;
+  }
+
+  const messages = [
+    { role: 'system', content: buildSystemPrompt() },
+    ...chatHistory.slice(-8).map(m => ({ role: m.role, content: m.content }))
+  ];
+
+  try {
+    const res = await fetch(config.endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + config.apiKey
+      },
+      body: JSON.stringify({
+        model: config.model,
+        messages,
+        temperature: 0.7,
+        max_tokens: 1024
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(`API ${res.status}: ${err}`);
+    }
+
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content || '抱歉，没有获取到回复。';
+    hideTyping();
+    addMsg('ai', reply);
+  } catch(e) {
+    hideTyping();
+    chatApiMode = false;
+    updateChatStatus();
+    addMsg('ai', `😅 API请求失败（${e.message}），已切换回本地模式，你可以继续提问！`);
+    await localReply(text);
+  }
+}
+
+function getApiConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('ylChatConfig') || '{}');
+    if (saved.apiKey && saved.endpoint) return saved;
+    return null;
+  } catch(e) { return null; }
+}
+
+function showApiConfig() {
+  const current = getApiConfig();
+  const endpoint = prompt('请输入API接口地址', current?.endpoint || 'https://api.deepseek.com/v1/chat/completions');
+  if (!endpoint) return;
+  const apiKey = prompt('请输入API密钥', current?.apiKey || '');
+  if (!apiKey) return;
+  const model = prompt('请输入模型名称（DeepSeek用 deepseek-chat，OpenAI用 gpt-4o-mini 等）', current?.model || 'deepseek-chat');
+
+  localStorage.setItem('ylChatConfig', JSON.stringify({
+    endpoint, apiKey, model: model || 'deepseek-chat'
+  }));
+
+  chatApiMode = true;
+  updateChatStatus();
+  addMsg('ai', '✅ API配置已保存！已切换至AI模式，你可以随意提问了 🚀');
+}
+
+function updateChatStatus() {
+  const el = document.getElementById('chatStatusText');
+  const mode = document.getElementById('chatModeLabel');
+  const cfg = getApiConfig();
+  chatApiMode = !!cfg;
+  if (cfg) {
+    el.textContent = '已连接AI（自动回复）';
+    mode.textContent = 'AI模式';
+    mode.style.color = 'var(--success)';
+  } else {
+    el.textContent = '使用内置分析（无需配置）';
+    mode.textContent = '本地模式';
+    mode.style.color = 'var(--text-3)';
+  }
+}
+
+</script>
+<!-- ========== AI CHAT ========== -->
+<div class="chat-float-wrap">
+  <button class="chat-float-btn" id="chatFloatBtn" onclick="toggleChat()"><img src="ai_avatar.png" alt="AI毅乐"></button>
+</div>
+
+<div class="chat-overlay" id="chatOverlay" onclick="if(event.target===this)toggleChat()">
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="ch-title">
+        ⭐ AI毅乐
+        <small id="chatModeLabel">本地模式</small>
+      </div>
+      <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg ai">
+        <div class="ca-avatar ai"><img src="ai_avatar.png" alt="AI毅乐"></div>
+        <div class="ca-bub">
+          嗨！我是<strong>AI毅乐</strong>！👋<br><br>
+          我是你的专属中考志愿AI助手，专注于东莞中考志愿填报。<br><br>
+          🎯 <strong>我能帮你做这些：</strong><br>
+          📊 分析你的分数能上什么学校<br>
+          📋 全面评估你的志愿填报方案<br>
+          🎯 定制冲稳保填报策略<br>
+          ❓ 解答录取规则、加分政策、滑档等疑问<br>
+          🏢 推荐民办/3+4等保底方案<br><br>
+          <span style="color:#2563EB;font-weight:600;">试试下方的快捷问题，或直接输入你想问的！</span>
+        </div>
+      </div>
+    </div>
+    <div class="chat-suggestions" id="chatSuggestions"></div>
+    <div class="chat-input-area">
+      <input class="chat-input" id="chatInput" placeholder="输入你的问题..." onkeydown="if(event.key==='Enter')sendChatMsg()">
+      <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMsg()">➤</button>
+    </div>
+    <div class="chat-config-bar" id="chatConfigBar">
+      <span>⚙️</span>
+      <a onclick="showApiConfig()">配置API</a>
+      <span>·</span>
+      <span id="chatStatusText">使用内置分析（无需配置）</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

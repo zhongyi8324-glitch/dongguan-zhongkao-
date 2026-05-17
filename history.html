@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>历年录取分数线 - 东莞中考志愿</title>
+<style>
+:root {
+  --bg: #EFF6FF;
+  --card: #FFFFFF;
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --primary-light: #DBEAFE;
+  --accent: #F59E0B;
+  --success: #10B981;
+  --danger: #EF4444;
+  --warning: #F97316;
+  --text: #1E293B;
+  --text-2: #4B5563;
+  --text-3: #9CA3AF;
+  --border: #E5E7EB;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-card: 0 2px 12px rgba(37,99,235,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; max-width: 480px; margin: 0 auto;
+  overflow-x: hidden; padding-bottom: 24px;
+}
+
+/* ========== HEADER ========== */
+.app-header {
+  background: linear-gradient(135deg, var(--primary), #93C5FD);
+  color: white; padding: 20px 16px 24px;
+  border-radius: 0 0 24px 24px;
+  text-align: center; position: sticky; top: 0; z-index: 100;
+}
+.app-header .app-title { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+.back-btn {
+  position: absolute; top: 14px; left: 14px;
+  padding: 6px 12px; border-radius: 20px;
+  background: rgba(255,255,255,0.25); color: white;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s;
+}
+.back-btn:active { background: rgba(255,255,255,0.4); }
+
+/* ========== CONTENT ========== */
+.content {
+  padding: 16px 14px;
+}
+
+/* ========== YEAR TABS ========== */
+.year-tabs {
+  display: flex; gap: 8px; margin-bottom: 16px;
+}
+.year-tab {
+  flex: 1; padding: 10px 0; border-radius: 20px;
+  border: 2px solid var(--border); background: white;
+  color: var(--text-2); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; text-align: center;
+  box-shadow: var(--shadow);
+}
+.year-tab.active {
+  background: var(--primary); color: white; border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+}
+
+/* ========== NAV MODULE ========== */
+.nav-module {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin-top: 1px; margin-bottom: 16px;
+}
+.nav-card {
+  background: linear-gradient(135deg, #2563EB, #60A5FA);
+  border-radius: var(--radius); padding: 10px 4px; text-align: center;
+  color: white; cursor: pointer; text-decoration: none;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-card:active { transform: scale(0.96); box-shadow: 0 2px 6px rgba(37,99,235,0.2); }
+.nav-card .nc-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.nav-card .nc-title { font-size: 12px; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
+.nav-card .nc-desc { font-size: 10px; opacity: 0.8; line-height: 1.3; }
+
+/* ========== CONTROL LINE ========== */
+.control-banner {
+  background: linear-gradient(135deg, var(--primary), #60A5FA);
+  color: white; border-radius: var(--radius);
+  padding: 20px; text-align: center; margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.2);
+}
+.control-banner .label { font-size: 13px; opacity: 0.9; margin-bottom: 4px; }
+.control-banner .score { font-size: 42px; font-weight: 900; line-height: 1; }
+.control-banner .unit { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+.control-banner .year-tag {
+  display: inline-block; background: rgba(255,255,255,0.2);
+  padding: 4px 12px; border-radius: 20px; font-size: 12px;
+  margin-bottom: 8px;
+}
+
+/* ========== SECTION ========== */
+.section {
+  background: white; border-radius: var(--radius); padding: 16px;
+  margin-bottom: 14px; box-shadow: var(--shadow-card);
+}
+.section-title {
+  font-size: 15px; font-weight: 800; color: var(--text);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.section-title .icon { font-size: 20px; }
+
+/* ========== TABLE ========== */
+.data-table {
+  width: 100%; border-collapse: collapse; font-size: 12px;
+}
+.data-table th {
+  background: var(--primary-light); color: var(--primary-dark);
+  padding: 10px 8px; font-weight: 700; text-align: center;
+  position: sticky; top: 0;
+}
+.data-table th:first-child { border-radius: 8px 0 0 0; text-align: left; }
+.data-table th:last-child { border-radius: 0 8px 0 0; }
+.data-table td {
+  padding: 10px 8px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td:first-child { text-align: left; font-weight: 600; color: var(--text-3); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:nth-child(even) { background: #F8FAFC; }
+.data-table .rank-1 { background: #FEF3C7 !important; }
+.data-table .rank-2 { background: #F1F5F9 !important; }
+.data-table .rank-3 { background: #FEF2F2 !important; }
+.data-table .score-high { color: var(--primary); font-weight: 700; }
+.data-table .note { font-size: 10px; color: var(--text-3); }
+
+/* ========== NOTE ========== */
+.note-box {
+  margin-top: 16px; padding: 12px 14px;
+  background: var(--primary-light); border-radius: var(--radius-sm);
+  font-size: 11px; color: var(--primary-dark); line-height: 1.6;
+  border-left: 3px solid var(--primary);
+}
+
+/* ========== SCHOOL COUNT ========== */
+.school-count {
+  display: flex; justify-content: space-around; margin-top: 12px;
+}
+.count-item { text-align: center; }
+.count-item .num { font-size: 24px; font-weight: 800; color: var(--primary); }
+.count-item .label { font-size: 11px; color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <a href="index.html" class="back-btn">← 返回</a>
+  <div class="app-title">📊 历年录取分数线</div>
+  <div style="font-size:12px;opacity:0.85;margin-top:4px">2022-2025年数据</div>
+</div>
+
+<!-- NAV MODULE -->
+<div class="content" style="padding-top:16px">
+  <div class="nav-module">
+    <a class="nav-card" href="index.html">
+      <div class="nc-icon">🏠</div>
+      <div class="nc-title">志愿填报</div>
+      <div class="nc-desc">模拟填报系统</div>
+    </a>
+    <a class="nav-card" href="plan.html">
+      <div class="nc-icon">📋</div>
+      <div class="nc-title">招生计划</div>
+      <div class="nc-desc">各校招生人数</div>
+    </a>
+    <a class="nav-card" href="history.html">
+      <div class="nc-icon">📊</div>
+      <div class="nc-title">往年录取分数</div>
+      <div class="nc-desc">历年分数线</div>
+    </a>
+    <a class="nav-card" href="quota.html">
+      <div class="nc-icon">🎯</div>
+      <div class="nc-title">名额分配</div>
+      <div class="nc-desc">指标到校分配</div>
+    </a>
+  </div>
+</div>
+
+<!-- YEAR TABS -->
+<div class="year-tabs" id="yearTabs"></div>
+
+<div class="content">
+  <!-- CONTROL LINE -->
+  <div class="control-banner">
+    <div class="year-tag" id="currentYearTag">2025年</div>
+    <div class="label">普高最低录取控制线</div>
+    <div class="score" id="controlScore">530</div>
+    <div class="unit">分</div>
+  </div>
+
+  <!-- PUBLIC SCHOOLS -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">🏛️</span>
+      <span>公办普通高中（户籍生）</span>
+    </div>
+    <div class="data-table-wrap" style="overflow-x:auto;">
+      <table class="data-table" id="publicTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>学校名称</th>
+            <th>录取线</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody id="publicBody"></tbody>
+      </table>
+    </div>
+    <div class="school-count">
+      <div class="count-item">
+        <div class="num" id="publicCount">16</div>
+        <div class="label">所学校</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVATE SCHOOLS -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">🏢</span>
+      <span>民办普通高中</span>
+    </div>
+    <div class="data-table-wrap" style="overflow-x:auto;">
+      <table class="data-table" id="privateTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>学校名称</th>
+            <th>录取线</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody id="privateBody"></tbody>
+      </table>
+    </div>
+    <div class="school-count">
+      <div class="count-item">
+        <div class="num" id="privateCount">27</div>
+        <div class="label">所学校</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTE -->
+  <div class="note-box">
+    ⚠️ 数据来源：东莞市教育局历年公布数据，仅供参考。<br>
+    实际录取分数线以当年官方公布为准。
+  </div>
+</div>
+
+<script>
+// 历年录取分数线数据 (2022-2025)
+const SCORE_HISTORY = {
+  "2025": {
+    "control": 530,
+    "public": [
+      { name: "东莞中学（本部）", score: 743, note: "户籍生" },
+      { name: "东莞中学松山湖学校", score: 739, note: "户籍生" },
+      { name: "松山湖未来学校", score: 733, note: "户籍生" },
+      { name: "东莞市第一中学", score: 728, note: "户籍生" },
+      { name: "东莞实验中学", score: 711, note: "户籍生" },
+      { name: "东莞高级中学", score: 719, note: "户籍生" },
+      { name: "东莞外国语学校", score: 693, note: "户籍生" },
+      { name: "市第六高级中学", score: 717, note: "户籍生" },
+      { name: "石龙中学", score: 708, note: "户籍生" },
+      { name: "万江中学", score: 700, note: "户籍生" },
+      { name: "常平中学", score: 702, note: "户籍生" },
+      { name: "虎门中学", score: 665, note: "户籍生" },
+      { name: "厚街中学", score: 679, note: "户籍生" },
+      { name: "塘厦中学", score: 653, note: "户籍生" },
+      { name: "麻涌中学", score: 651, note: "户籍生" },
+      { name: "长安中学", score: 646, note: "户籍生" }
+    ],
+    "private": [
+      { name: "东华高级中学（东城校区）", score: 745, note: "公费生" },
+      { name: "东华高级中学（生态园校区）", score: 744, note: "公费生" },
+      { name: "光明中学", score: 736, note: "公费生" },
+      { name: "新世纪英才学校", score: 682, note: "公费生" },
+      { name: "东方明珠学校", score: 668, note: "公费生" },
+      { name: "翰林实验学校", score: 740, note: "公费生" },
+      { name: "光正实验学校", score: 703, note: "公费生" },
+      { name: "南城开心实验学校", score: 735, note: "公费生" },
+      { name: "虎门外语学校", score: 747, note: "公费生" },
+      { name: "石竹实验学校", score: 735, note: "公费生" },
+      { name: "塘厦水霖学校", score: 651, note: "公费生" },
+      { name: "粤华学校", score: 731, note: "公费生" },
+      { name: "松山湖莞美学校", score: 722, note: "公费生" },
+      { name: "礼仁外国语学校", score: 623, note: "公费生" },
+      { name: "丰泰外国语实验高中", score: 741, note: "公费生" },
+      { name: "海德实验学校", score: 737, note: "公费生" },
+      { name: "海德双语学校", score: 737, note: "公费生" },
+      { name: "北辰高级中学", score: 695, note: "公费生" },
+      { name: "众美中学", score: 696, note: "公费生" },
+      { name: "松山湖清澜山学校", score: 522, note: "自费生" },
+      { name: "东华松山湖高级中学", score: 741, note: "公费生" },
+      { name: "弘林高级中学", score: 679, note: "公费生" },
+      { name: "翰林高级中学", score: 721, note: "公费生" },
+      { name: "嘉荣外国语学校", score: 750, note: "公费生" },
+      { name: "海逸外国语学校", score: 718, note: "公费生" },
+      { name: "南城东晖实验学校", score: 685, note: "公费生" },
+      { name: "嘉荣实验综合高中普高班", score: 632, note: "公费生" }
+    ]
+  },
+  "2024": {
+    "control": 545,
+    "public": [
+      { name: "东莞中学（本部）", score: 736, note: "户籍生" },
+      { name: "东莞中学松山湖学校", score: 728, note: "户籍生" },
+      { name: "松山湖未来学校", score: 724, note: "户籍生" },
+      { name: "东莞市第一中学", score: 717, note: "户籍生" },
+      { name: "东莞实验中学", score: 703, note: "户籍生" },
+      { name: "东莞高级中学", score: 711, note: "户籍生" },
+      { name: "东莞外国语学校", score: 717, note: "户籍生" },
+      { name: "市第六高级中学", score: 707, note: "户籍生" },
+      { name: "石龙中学", score: 688, note: "户籍生" },
+      { name: "万江中学", score: 674, note: "户籍生" },
+      { name: "常平中学", score: 675, note: "户籍生" },
+      { name: "虎门中学", score: 658, note: "户籍生" },
+      { name: "厚街中学", score: 657, note: "户籍生" },
+      { name: "塘厦中学", score: 638, note: "户籍生" },
+      { name: "麻涌中学", score: 648, note: "户籍生" },
+      { name: "长安中学", score: 643, note: "户籍生" }
+    ],
+    "private": [
+      { name: "东华高级中学（东城校区）", score: 745, note: "公费生" },
+      { name: "东华高级中学（生态园校区）", score: 739, note: "公费生" },
+      { name: "光明中学", score: 741, note: "公费生" },
+      { name: "新世纪英才学校", score: 680, note: "公费生" },
+      { name: "东方明珠学校", score: 681, note: "公费生" },
+      { name: "翰林实验学校", score: 735, note: "公费生" },
+      { name: "光正实验学校", score: 700, note: "公费生" },
+      { name: "南城开心实验学校", score: 735, note: "公费生" },
+      { name: "虎门外语学校", score: 737, note: "公费生" },
+      { name: "石竹实验学校", score: 603, note: "公费生" },
+      { name: "塘厦水霖学校", score: 657, note: "公费生" },
+      { name: "粤华学校", score: 720, note: "公费生" },
+      { name: "松山湖莞美学校", score: 709, note: "公费生" },
+      { name: "礼仁外国语学校", score: 675, note: "公费生" },
+      { name: "丰泰外国语实验高中", score: 733, note: "公费生" },
+      { name: "海德实验学校", score: 734, note: "公费生" },
+      { name: "海德双语学校", score: 735, note: "公费生" },
+      { name: "北辰高级中学", score: 687, note: "公费生" },
+      { name: "众美中学", score: 695, note: "公费生" },
+      { name: "东华松山湖高级中学", score: 731, note: "公费生" },
+      { name: "弘林高级中学", score: 679, note: "公费生" },
+      { name: "翰林高级中学", score: 708, note: "公费生" },
+      { name: "嘉荣外国语学校", score: 742, note: "公费生" },
+      { name: "海逸外国语学校", score: 711, note: "公费生" },
+      { name: "南城东晖实验学校", score: 657, note: "公费生" }
+    ]
+  },
+  "2023": {
+    "control": 550,
+    "public": [
+      { name: "东莞中学（本部）", score: 744, note: "户籍生" },
+      { name: "东莞中学松山湖学校", score: 735, note: "户籍生" },
+      { name: "松山湖未来学校", score: 731, note: "户籍生" },
+      { name: "东莞市第一中学", score: 729, note: "户籍生" },
+      { name: "东莞实验中学", score: 713, note: "户籍生" },
+      { name: "东莞高级中学", score: 719, note: "户籍生" },
+      { name: "东莞外国语学校", score: 721, note: "户籍生" },
+      { name: "市第六高级中学", score: 716, note: "户籍生" },
+      { name: "石龙中学", score: 694, note: "户籍生" },
+      { name: "万江中学", score: 695, note: "户籍生" },
+      { name: "常平中学", score: 696, note: "户籍生" },
+      { name: "虎门中学", score: 666, note: "户籍生" },
+      { name: "厚街中学", score: 681, note: "户籍生" },
+      { name: "塘厦中学", score: 663, note: "户籍生" },
+      { name: "麻涌中学", score: 653, note: "户籍生" },
+      { name: "长安中学", score: 655, note: "户籍生" }
+    ],
+    "private": [
+      { name: "东华高级中学（东城校区）", score: 749, note: "公费生" },
+      { name: "东华高级中学（生态园校区）", score: 747, note: "公费生" },
+      { name: "光明中学", score: 744, note: "公费生" },
+      { name: "新世纪英才学校", score: 630, note: "公费生" },
+      { name: "东方明珠学校", score: 686, note: "公费生" },
+      { name: "翰林实验学校", score: 734, note: "公费生" },
+      { name: "光正实验学校", score: 695, note: "公费生" },
+      { name: "南城开心实验学校", score: 737, note: "公费生" },
+      { name: "虎门外语学校", score: 748, note: "公费生" },
+      { name: "石竹实验学校", score: 715, note: "公费生" },
+      { name: "塘厦水霖学校", score: 664, note: "公费生" },
+      { name: "粤华学校", score: 733, note: "公费生" },
+      { name: "松山湖莞美学校", score: 716, note: "公费生" },
+      { name: "礼仁外国语学校", score: 642, note: "公费生" },
+      { name: "丰泰外国语实验高中", score: 728, note: "公费生" },
+      { name: "海德实验学校", score: 754, note: "公费生" },
+      { name: "海德双语学校", score: 742, note: "公费生" },
+      { name: "北辰高级中学", score: 610, note: "公费生" },
+      { name: "众美中学", score: 705, note: "公费生" },
+      { name: "东华松山湖高级中学", score: 739, note: "公费生" },
+      { name: "弘林高级中学", score: 686, note: "公费生" },
+      { name: "翰林高级中学", score: 716, note: "公费生" },
+      { name: "嘉荣外国语学校", score: 741, note: "公费生" },
+      { name: "海逸外国语学校", score: 703, note: "公费生" }
+    ]
+  },
+  "2022": {
+    "control": 550,
+    "public": [
+      { name: "东莞中学（本部）", score: 755, note: "户籍生" },
+      { name: "东莞中学松山湖学校", score: 749, note: "户籍生" },
+      { name: "松山湖未来学校", score: 742, note: "户籍生" },
+      { name: "东莞市第一中学", score: 735, note: "户籍生" },
+      { name: "东莞实验中学", score: 722, note: "户籍生" },
+      { name: "东莞高级中学", score: 727, note: "户籍生" },
+      { name: "东莞外国语学校", score: 734, note: "户籍生" },
+      { name: "市第六高级中学", score: 725, note: "户籍生" },
+      { name: "石龙中学", score: 713, note: "户籍生" },
+      { name: "万江中学", score: 703, note: "户籍生" },
+      { name: "常平中学", score: 700, note: "户籍生" },
+      { name: "虎门中学", score: 668, note: "户籍生" },
+      { name: "厚街中学", score: 689, note: "户籍生" },
+      { name: "塘厦中学", score: 662, note: "户籍生" },
+      { name: "麻涌中学", score: 645, note: "户籍生" },
+      { name: "长安中学", score: 659, note: "户籍生" }
+    ],
+    "private": [
+      { name: "东华高级中学（东城校区）", score: 760, note: "公费生" },
+      { name: "东华高级中学（生态园校区）", score: 758, note: "公费生" },
+      { name: "光明中学", score: 754, note: "公费生" },
+      { name: "新世纪英才学校", score: 694, note: "公费生" },
+      { name: "东方明珠学校", score: 679, note: "公费生" },
+      { name: "翰林实验学校", score: 750, note: "公费生" },
+      { name: "光正实验学校", score: 725, note: "公费生" },
+      { name: "南城开心实验学校", score: 743, note: "公费生" },
+      { name: "虎门外语学校", score: 752, note: "公费生" },
+      { name: "石竹实验学校", score: 724, note: "公费生" },
+      { name: "塘厦水霖学校", score: 693, note: "公费生" },
+      { name: "粤华学校", score: 740, note: "公费生" },
+      { name: "松山湖莞美学校", score: 728, note: "公费生" },
+      { name: "礼仁外国语学校", score: 700, note: "公费生" },
+      { name: "丰泰外国语实验高中", score: 730, note: "公费生" },
+      { name: "海德实验学校", score: 756, note: "公费生" },
+      { name: "海德双语学校", score: 733, note: "公费生" },
+      { name: "北辰高级中学", score: 712, note: "公费生" },
+      { name: "众美中学", score: 709, note: "公费生" },
+      { name: "东华松山湖高级中学", score: 750, note: "公费生" },
+      { name: "弘林高级中学", score: 708, note: "公费生" },
+      { name: "翰林高级中学", score: 742, note: "公费生" },
+      { name: "嘉荣外国语学校", score: 746, note: "公费生" },
+      { name: "海逸外国语学校", score: 703, note: "公费生" }
+    ]
+  }
+};
+
+let currentYear = '2025';
+
+function init() {
+  renderYearTabs();
+  renderContent();
+}
+
+function renderYearTabs() {
+  const years = Object.keys(SCORE_HISTORY).sort().reverse();
+  const tabs = years.map(y => {
+    const active = y === currentYear ? 'active' : '';
+    return `<button class="year-tab ${active}" onclick="switchYear('${y}')">${y}年</button>`;
+  }).join('');
+  document.getElementById('yearTabs').innerHTML = tabs;
+}
+
+function switchYear(year) {
+  currentYear = year;
+  renderYearTabs();
+  renderContent();
+}
+
+function renderContent() {
+  const data = SCORE_HISTORY[currentYear];
+  
+  // Update banner
+  document.getElementById('currentYearTag').textContent = currentYear + '年';
+  document.getElementById('controlScore').textContent = data.control;
+  
+  // Sort and render public schools
+  const publicSorted = [...data.public].sort((a, b) => b.score - a.score);
+  let publicHtml = '';
+  publicSorted.forEach((s, i) => {
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+    publicHtml += `
+      <tr class="${rankClass}">
+        <td>${i+1}</td>
+        <td>${s.name}</td>
+        <td class="score-high">${s.score}</td>
+        <td class="note">${s.note}</td>
+      </tr>
+    `;
+  });
+  document.getElementById('publicBody').innerHTML = publicHtml;
+  document.getElementById('publicCount').textContent = data.public.length;
+  
+  // Sort and render private schools
+  const privateSorted = [...data.private].sort((a, b) => b.score - a.score);
+  let privateHtml = '';
+  privateSorted.forEach((s, i) => {
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+    privateHtml += `
+      <tr class="${rankClass}">
+        <td>${i+1}</td>
+        <td>${s.name}</td>
+        <td class="score-high">${s.score}</td>
+        <td class="note">${s.note}</td>
+      </tr>
+    `;
+  });
+  document.getElementById('privateBody').innerHTML = privateHtml;
+  document.getElementById('privateCount').textContent = data.private.length;
+}
+
+// Init
+init();
+</script>
+</body>
+</html>

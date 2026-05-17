@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2026年招生计划 - 东莞中考志愿</title>
+<style>
+:root {
+  --bg: #F0F6FF;
+  --card: #FFFFFF;
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --primary-light: #DBEAFE;
+  --text: #1E293B;
+  --text-2: #4B5563;
+  --text-3: #9CA3AF;
+  --border: #E5E7EB;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; max-width: 480px; margin: 0 auto;
+  overflow-x: hidden; padding-bottom: 24px;
+}
+
+/* ========== HEADER ========== */
+.app-header {
+  background: linear-gradient(135deg, var(--primary), #93C5FD);
+  color: white; padding: 20px 16px 24px;
+  border-radius: 0 0 24px 24px;
+  text-align: center; position: sticky; top: 0; z-index: 100;
+}
+.app-header .app-title { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+.back-btn {
+  position: absolute; top: 14px; left: 14px;
+  padding: 6px 12px; border-radius: 20px;
+  background: rgba(255,255,255,0.25); color: white;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  text-decoration: none; backdrop-filter: blur(4px);
+  transition: all 0.2s;
+}
+.back-btn:active { background: rgba(255,255,255,0.4); }
+
+/* ========== CONTENT ========== */
+.content { padding: 16px 14px; }
+
+/* ========== TYPE TABS ========== */
+.type-tabs {
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+.type-tab {
+  flex: 1; padding: 10px 0; border-radius: 20px;
+  border: 2px solid var(--border); background: white;
+  color: var(--text-2); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; text-align: center;
+  box-shadow: var(--shadow);
+}
+.type-tab.active {
+  background: var(--primary); color: white; border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+}
+
+/* ========== SEARCH ========== */
+.search-box {
+  width: 100%; padding: 10px 14px; margin-bottom: 12px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; outline: none; background: white;
+  box-shadow: var(--shadow);
+}
+.search-box:focus { border-color: var(--primary); }
+
+/* ========== TABLE ========== */
+.table-wrap {
+  background: white; border-radius: var(--radius);
+  box-shadow: 0 2px 12px rgba(37,99,235,0.08); overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead { background: var(--primary); color: white; }
+th { padding: 11px 12px; font-weight: 700; }
+td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) { background: #F8FAFC; }
+tr:active { background: var(--primary-light); }
+.school-name { text-align: left; font-weight: 600; }
+.school-num { font-weight: 700; color: var(--primary); font-size: 15px; }
+
+/* ========== SUMMARY ========== */
+.summary-bar {
+  display: flex; justify-content: center; margin-top: 14px;
+}
+.summary-item {
+  background: white; border-radius: var(--radius);
+  padding: 14px 32px; text-align: center;
+  box-shadow: var(--shadow); min-width: 160px;
+}
+.summary-item .s-label { font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+.summary-item .s-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+
+/* ========== NAV MODULE ========== */
+.nav-module {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin-bottom: 16px;
+}
+.nav-card {
+  background: linear-gradient(135deg, #2563EB, #60A5FA);
+  border-radius: var(--radius); padding: 10px 4px; text-align: center;
+  color: white; cursor: pointer; text-decoration: none;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-card:active { transform: scale(0.96); box-shadow: 0 2px 6px rgba(37,99,235,0.2); }
+.nav-card .nc-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.nav-card .nc-title { font-size: 12px; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
+.nav-card .nc-desc { font-size: 10px; opacity: 0.8; line-height: 1.3; }
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="app-header">
+  <a class="back-btn" href="index.html">← 返回</a>
+  <div class="app-title">2026年招生计划</div>
+  <div style="font-size:12px;opacity:0.85;margin-top:2px">东莞市普通高中招生计划</div>
+</div>
+
+<div class="content">
+
+  <!-- ========== NAV MODULE ========== -->
+  <div class="nav-module">
+    <a class="nav-card" href="index.html">
+      <div class="nc-icon">🏠</div>
+      <div class="nc-title">志愿填报</div>
+      <div class="nc-desc">模拟填报系统</div>
+    </a>
+    <a class="nav-card" href="plan.html">
+      <div class="nc-icon">📋</div>
+      <div class="nc-title">招生计划</div>
+      <div class="nc-desc">各校招生人数</div>
+    </a>
+    <a class="nav-card" href="history.html">
+      <div class="nc-icon">📊</div>
+      <div class="nc-title">往年录取分数</div>
+      <div class="nc-desc">历年分数线</div>
+    </a>
+    <a class="nav-card" href="quota.html">
+      <div class="nc-icon">🎯</div>
+      <div class="nc-title">名额分配</div>
+      <div class="nc-desc">指标到校分配</div>
+    </a>
+  </div>
+
+  <!-- ========== TYPE TABS ========== -->
+  <div class="type-tabs">
+    <div class="type-tab active" onclick="switchType('公办')">公办高中</div>
+    <div class="type-tab" onclick="switchType('民办')">民办高中</div>
+    <div class="type-tab" onclick="switchType('外市')">外市高中</div>
+  </div>
+
+  <!-- ========== SEARCH ========== -->
+  <input class="search-box" id="searchInput" placeholder="🔍 搜索学校名称..." oninput="renderTable()">
+
+  <!-- ========== TABLE ========== -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:left">学校名称</th>
+          <th style="text-align:center">2026年招生总数</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- ========== SUMMARY ========== -->
+  <div class="summary-bar" id="summaryBar"></div>
+
+</div>
+
+<script src="plan_data.js"></script>
+<script>
+let currentType = '公办';
+
+function switchType(type) {
+  currentType = type;
+  document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+  const filtered = ZHAOSHENG_PLAN.filter(s => {
+    if (s.type !== currentType) return false;
+    if (keyword && !s.name.toLowerCase().includes(keyword)) return false;
+    return true;
+  });
+
+  const tBody = document.getElementById('tableBody');
+  tBody.innerHTML = '';
+
+  filtered.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="school-name">${s.name}</td>
+      <td class="school-num">${s.total}</td>
+    `;
+    tBody.appendChild(tr);
+  });
+
+  // 汇总
+  const total = filtered.reduce((a, s) => a + (s.total || 0), 0);
+  document.getElementById('summaryBar').innerHTML = `
+    <div class="summary-item">
+      <div class="s-label">${currentType}合计</div>
+      <div class="s-val">${total}</div>
+    </div>
+  `;
+}
+
+// 初始化
+renderTable();
+</script>
+</body>
+</html>
